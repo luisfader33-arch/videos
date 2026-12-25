@@ -1,0 +1,500 @@
+// Fader TV Spectrum: pasa las canciones una tras otra, con su escena, su espectro y su letra.
+import { createStage, loadImage, BARS } from "./scene.js";
+
+const $ = id => document.getElementById(id);
+const tv = $("tv"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const wait = ms => new Promise(ok => setTimeout(ok, ms));
+const mmss = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const saved = { get(k, or) { try { return JSON.parse(localStorage.getItem("fadertv-spectrum-" + k)) ?? or; } catch { return or; } },
+                set(k, v) { try { localStorage.setItem("fadertv-spectrum-" + k, JSON.stringify(v)); } catch {} } };
+
+const audioUrl = async song => song.src; // dónde está el audio de cada canción
+
+let discs = [], songs = [], scenes = {};
+let list = [], at = 0, channel = "mix"; // qué se pasa: "mix" o el número de un disco
+const now = () => songs[list[at]];
+
+const ready = (async () => {
+  const r = await fetch("data/catalog.json", { cache: "no-cache" });
+  if (!r.ok) throw new Error("catalog " + r.status);
+  ({ discs, songs, scenes } = await r.json());
+  list = orderFor("mix");
+  setScene(now().scene);
+  fillDiscs();
+})();
+ready.catch(() => { $("startNote").textContent = "No se pudo cargar el canal. Revisá la conexión y volvé a tocar Encender."; });
+
+// Mezcla todo sin repetir el mismo fondo dos veces seguidas.
+function orderFor(what) {
+  if (what !== "mix") return songs.flatMap((s, i) => s.disc === what ? [i] : []);
+  const groups = {}, out = [];
+  songs.forEach((s, i) => (groups[s.scene] ??= []).push(i));
+  for (const g of Object.values(groups)) g.sort(() => Math.random() - .5);
+  let last = null;
+  for (let left = songs.length; left; left--) {
+    const free = Object.keys(groups).filter(k => groups[k].length && k !== last);
+    const full = free.find(k => groups[k].length > left / 2);
+    let pick = full, dice = Math.random() * free.reduce((n, k) => n + groups[k].length, 0);
+    if (!pick) pick = free.find(k => (dice -= groups[k].length) < 0) ?? free[0] ?? last;
+    out.push(groups[last = pick].pop());
+  }
+  return out;
+}
+
+// ── Audio ──────────────────────────────────────────────────────────────────
+// Dos bandejas, como un DJ: mientras una suena, la otra ya tiene cargada la que sigue.
+let ctx, analyser, master, bins, edges, decks = [], live = 0;
+let volume = saved.get("volume", 1), muted = false, playing = false;
+
+function openAudio() {
+  ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "playback" });
+  analyser = ctx.createAnalyser();
+  analyser.fftSize = 2048;
+  analyser.smoothingTimeConstant = .72;
+  analyser.minDecibels = -78; analyser.maxDecibels = -18;
+  master = ctx.createGain();
+  analyser.connect(master).connect(ctx.destination); // el volumen va después: bajarlo no achica el espectro
+  bins = new Uint8Array(analyser.frequencyBinCount);
+  // Barras repartidas por octavas, de 45 Hz a 14 kHz, como se escucha.
+  const hz = ctx.sampleRate / analyser.fftSize;
+  edges = Array.from({ length: BARS + 1 }, (_, k) => 45 * (14000 / 45) ** (k / BARS) / hz);
+  decks = [0, 1].map(n => {
+    const el = new Audio(), gain = ctx.createGain();
+    el.crossOrigin = "anonymous"; // necesario para poder leer el espectro
+    el.preload = "auto";
+    ctx.createMediaElementSource(el).connect(gain).connect(analyser);
+    // El toque en «Encender» habilita las dos bandejas en celulares y televisores.
+    el.src = "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==";
+    el.play().catch(() => {});
+    const deck = { el, gain, song: null };
+    el.addEventListener("timeupdate", () => n === live && deck.song && tick());
+    el.addEventListener("ended", () => n === live && deck.song && advance());
+    for (const e of ["playing", "pause", "seeked", "waiting"]) el.addEventListener(e, () => n === live && showLine());
+    return deck;
+  });
+  ctx.resume().catch(() => {});
+  setVolume(volume);
+}
+const deck = () => decks[live];
+const length = () => now().out || deck()?.el.duration || now().seconds;
+
+// Carga una canción en una bandeja y avisa cuando ya puede sonar.
+function cue(d, song) {
+  if (d.song === song) return d.ready;
+  d.song = song;
+  d.el.pause();
+  d.ready = (async () => {
+    const url = await audioUrl(song);
+    if (d.song !== song) return;
+    await new Promise((ok, no) => {
+      const done = e => { d.el.removeEventListener("canplay", done); d.el.removeEventListener("error", done); clearTimeout(limit); e?.type === "canplay" ? ok() : no(new Error("audio")); };
+      const limit = setTimeout(done, 25000);
+      d.el.addEventListener("canplay", done); d.el.addEventListener("error", done);
+      d.el.src = url;
+      d.el.load();
+    });
+    if (song.in && d.song === song) d.el.currentTime = song.in;
+  })();
+  d.ready.catch(() => {});
+  return d.ready;
+}
+function fade(gain, to, seconds) {
+  const t = ctx.currentTime, g = gain.gain;
+  g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(to, t + seconds);
+}
+
+// ── Pasar de una canción a otra ────────────────────────────────────────────
+// Cae la cortina, se cruzan los audios, cambia la escena por detrás y la cortina se va.
+let turn = 0, changing = false, failed = 0;
+
+async function change(to, { soft = false } = {}) {
+  const mine = ++turn, old = deck();
+  changing = true; at = (to + list.length) % list.length;
+  const song = now(), next = decks[1 - live];
+  hideCard(); lines = null; showLine(); paintGuide();
+  $("curtain").classList.add("on");
+  const loaded = cue(next, song), shown = wait(soft ? 900 : 550);
+  if (!soft) fade(old.gain, 0, .4);
+  try {
+    await Promise.all([loaded, shown]);
+    if (mine !== turn) return;
+    live = 1 - live;
+    next.gain.gain.cancelScheduledValues(0);
+    next.gain.gain.value = song.gain || 1;
+    if (Math.abs(next.el.currentTime - (song.in || 0)) > .3) next.el.currentTime = song.in || 0;
+    if (playing) await next.el.play();
+  } catch (e) {
+    if (mine !== turn) return;
+    if (e.name === "NotAllowedError") { setPlaying(false); }  // el navegador pide otro toque
+    else if (e.name !== "AbortError") { next.song = null; return skipBroken(); }
+  }
+  if (mine !== turn) return;
+  failed = 0;
+  fade(old.gain, 0, .4);
+  setTimeout(() => { if (mine === turn) { old.el.pause(); cueNext(); } }, 450);
+  setScene(song.scene);
+  loadSubs(song);
+  paintSong();
+  await Promise.race([Promise.all([sceneReady, wait(soft ? 1100 : 750)]), wait(7000)]);
+  if (mine !== turn) return;
+  changing = false;
+  $("curtain").classList.remove("on");
+  showCard();
+}
+// Una canción que no carga se saltea; si fallan varias seguidas, es la conexión.
+function skipBroken() {
+  if (++failed < 4) return change(at + 1);
+  failed = 0; changing = false; setPlaying(false);
+  toast("No se pudo cargar la música. Revisá la conexión y tocá reproducir.", 8000);
+}
+function cueNext() {
+  if (list.length > 1) cue(decks[1 - live], songs[list[(at + 1) % list.length]]);
+  loadImage("escenas/" + scenes[songs[list[(at + 1) % list.length]].scene].image).catch(() => {});
+}
+// Al terminar la lista vuelve a empezar.
+const advance = () => { if (!changing) change(at + 1, { soft: true }); };
+function tick() {
+  const { currentTime } = deck().el;
+  if (changing) return;
+  if (deck().song === now() && currentTime > length() - 1.1) return advance();
+  paintTime();
+}
+function setPlaying(on) {
+  playing = on;
+  const b = document.querySelector("[data-do=play]"), name = on ? "Pausar" : "Reproducir";
+  b.setAttribute("aria-label", name); b.title = name;
+  b.querySelector("use").setAttribute("href", on ? "#i-pause" : "#i-play");
+  if ("mediaSession" in navigator) navigator.mediaSession.playbackState = on ? "playing" : "paused";
+  keepAwake();
+}
+function play() {
+  ctx.resume().catch(() => {});
+  setPlaying(true);
+  if (changing) return;
+  if (deck().song !== now()) return change(at);
+  deck().el.play().catch(e => { if (e.name !== "AbortError") setPlaying(false); });
+  run();
+}
+function pause() { setPlaying(false); decks.forEach(d => d.el.pause()); }
+
+function setVolume(v, mute = false) {
+  volume = v; muted = mute;
+  const real = muted ? 0 : v;
+  if (master) master.gain.setTargetAtTime(real * real, ctx.currentTime, .03); // curva pareja para el oído
+  $("volume").value = real * 100;
+  $("volume").style.setProperty("--v", real * 100 + "%");
+  const b = document.querySelector("[data-do=mute]"), name = real ? "Silenciar" : "Activar sonido";
+  b.setAttribute("aria-label", name); b.title = name;
+  b.querySelector("use").setAttribute("href", real ? "#i-sound" : "#i-muted");
+  if (!mute) saved.set("volume", v);
+}
+
+// ── Subtítulos ─────────────────────────────────────────────────────────────
+// Cada verso es [desde, hasta, texto]. Se programa un solo aviso, para el próximo cambio.
+let lines = null, subsOn = saved.get("subs", true), subTimer = 0;
+async function loadSubs(song) {
+  lines = null; showLine(); paintSubs();
+  if (!song.subs) return;
+  try {
+    const r = await fetch("subs/" + song.subs);
+    if (!r.ok) return;
+    const got = await r.json();
+    if (song !== now()) return;
+    lines = got;
+    $("subs").lang = discs[song.disc].lang;
+    showLine();
+  } catch {} // sin subtítulos, la canción suena igual
+}
+function showLine() {
+  clearTimeout(subTimer);
+  const box = $("subs"), el = deck()?.el, t = el?.currentTime, line = subsOn && lines?.find(l => t >= l[0] && t < l[1]);
+  box.hidden = !line;
+  if (line && box.textContent !== line[2]) box.textContent = line[2];
+  if (!subsOn || !lines || el.paused) return;
+  const next = line ? line[1] : lines.find(l => l[0] > t)?.[0];
+  if (next !== undefined) subTimer = setTimeout(showLine, Math.min(5000, Math.max(20, (next - t) * 1000 + 5)));
+}
+function paintSubs() {
+  const b = document.querySelector("[data-do=subs]");
+  b.setAttribute("aria-pressed", subsOn);
+  b.classList.toggle("none", !now().subs);
+  b.title = !now().subs ? "Este tema no tiene subtítulos" : subsOn ? "Quitar subtítulos" : "Poner subtítulos";
+}
+
+// ── Escena y espectro ──────────────────────────────────────────────────────
+let stage, canvas, sceneName, sceneReady = Promise.resolve(), clock = 0, last = 0, frameId = 0, seed = .3;
+let quality = 1, slow = 0, count = 0, lift = 0;
+const bars = new Float32Array(BARS), peaks = new Float32Array(BARS), speed = new Float32Array(BARS), box = new Float32Array(4);
+const gap = matchMedia("(pointer: coarse)").matches ? 30 : 12; // en celulares, 30 cuadros por segundo: cuida la batería
+
+function openStage() {
+  canvas?.remove();
+  canvas = document.createElement("canvas");
+  $("scene").append(canvas);
+  try { stage = createStage(canvas); } catch { stage = null; }
+  // Si la placa de video se reinicia (pasa en teles prendidas muchas horas), se arma de nuevo.
+  canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); stage = null; setTimeout(() => { openStage(); setScene(sceneName); }, 1500); });
+  fit();
+}
+function fit() {
+  const w = tv.clientWidth, h = tv.clientHeight, k = Math.min(devicePixelRatio || 1, 2, 1920 / Math.max(w, h)) * quality;
+  canvas.width = Math.max(2, Math.round(w * k)); canvas.height = Math.max(2, Math.round(h * k));
+  measure(); if (!frameId) draw();
+}
+let floor = 0, spec = 0;
+function measure() { // los mismos lugares que en tv.css
+  const h = tv.clientHeight, m = Math.max(4 * tv.clientWidth / 100, 0);
+  floor = $("probe").offsetHeight; spec = $("probe").offsetWidth;
+  box[0] = m / tv.clientWidth; box[2] = 1 - 2 * box[0];
+}
+function setScene(name) {
+  sceneName = name; seed = (list[at] * .618) % 1;
+  const s = scenes[name];
+  $("scene").style.backgroundImage = `url("escenas/${s.image}")`;
+  $("scene").style.backgroundPosition = `${s.focus[0] * 60}% 30%`;
+  sceneReady = (stage ? stage.show(s, "escenas/") : loadImage("escenas/" + s.image)).then(() => { if (!frameId) draw(); run(); }).catch(() => { stage = null; canvas.remove(); });
+}
+function draw(dt = 0) {
+  let peak = 0;
+  const alive = analyser && playing;
+  if (alive) analyser.getByteFrequencyData(bins); else bins?.fill(0);
+  const fall = .82 ** (dt * 24);
+  for (let k = 0; k < BARS; k++) {
+    let v = 0;
+    if (bins) {
+      const a = edges[k], z = edges[k + 1];
+      if (z - a < 1) { const n = Math.floor(a), q = a - n; v = bins[n] * (1 - q) + bins[n + 1] * q; } // graves: entre dos valores
+      else for (let n = Math.floor(a); n < z; n++) v = Math.max(v, bins[n]);
+    }
+    v = (v / 255) ** 1.5;
+    bars[k] = Math.max(v, bars[k] * fall);
+    speed[k] += dt * .9;
+    peaks[k] -= speed[k] * dt;
+    if (peaks[k] <= bars[k]) { peaks[k] = bars[k]; speed[k] = 0; }
+    peak = Math.max(peak, peaks[k]);
+  }
+  const goal = barHeight(), h = tv.clientHeight;
+  lift += (goal - lift) * Math.min(1, dt * 9);
+  if (Math.abs(goal - lift) < .5 || !dt) lift = goal;
+  box[1] = tv.classList.contains("off") ? 3 : 1 - (floor + lift) / h; box[3] = spec / h;
+  const el = deck()?.el, bass = (bars[2] + bars[4] + bars[6] + bars[8]) / 4;
+  if (stage?.ready) stage.draw({ time: still ? 0 : clock, progress: el && now() ? el.currentTime / length() : 0, bass: still ? 0 : bass, bars, peaks, box, seed });
+  return peak > .004 || lift !== goal;
+}
+function frame(t) {
+  frameId = requestAnimationFrame(frame);
+  if (t - last < gap) return;
+  const raw = t - last, dt = Math.min(.1, raw / 1000); last = t;
+  const off = tv.classList.contains("off");
+  if (playing || off) clock += dt;
+  if (!draw(dt) && !playing && !off) { cancelAnimationFrame(frameId); frameId = 0; } // en pausa no gasta
+  // Si el equipo no llega (celulares y teles modestos), se dibuja con menos resolución.
+  if (raw < 300 && ++count) slow += raw;
+  if (count === 60) { if (slow / 60 > 42 && quality > .5) { quality *= .75; fit(); } count = slow = 0; }
+}
+function run() { if (!frameId && !document.hidden && stage) { last = performance.now(); count = slow = 0; frameId = requestAnimationFrame(frame); } }
+
+// ── Lo que se lee ──────────────────────────────────────────────────────────
+let cardTimer = 0, toastTimer = 0;
+function showCard() {
+  clearTimeout(cardTimer);
+  $("card").classList.add("on");
+  cardTimer = setTimeout(hideCard, 7000);
+}
+function hideCard() { clearTimeout(cardTimer); $("card").classList.remove("on"); }
+function toast(text, ms = 2200) {
+  $("toast").textContent = text; $("toast").classList.add("on");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").classList.remove("on"), ms);
+}
+const put = (el, text, lang) => { el.textContent = text; if (lang) el.lang = lang; };
+function paintSong() {
+  const s = now(), d = discs[s.disc];
+  put($("cardTitle"), s.title); put($("cardDisc"), d.title);
+  put($("nowTitle"), s.title);
+  if ("mediaSession" in navigator && window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({ title: s.title, artist: d.author, album: d.title,
+    artwork: [{ src: new URL("escenas/" + scenes[s.scene].image, location.href).href, type: "image/webp" }] });
+  paintSubs(); paintTime(); paintGuide();
+}
+function paintTime() {
+  const t = deck()?.el.currentTime || 0, all = length(), p = `scaleX(${Math.min(1, t / all)})`;
+  $("nowTime").textContent = `${mmss(t)} / ${mmss(all)}`;
+  $("line").style.transform = $("gLine").style.transform = p;
+}
+
+// ── Guía ───────────────────────────────────────────────────────────────────
+const guideOpen = () => $("guide").classList.contains("on");
+function fillDiscs() {
+  const item = (key, name, count, lang) => {
+    const b = document.createElement("button"), n = document.createElement("b"), c = document.createElement("small");
+    b.type = "button"; b.dataset.channel = key;
+    put(n, name, lang); c.textContent = `${count} temas`;
+    b.append(n, c); return b;
+  };
+  $("gDiscs").replaceChildren(item("mix", "Todo mezclado", songs.length), ...discs.map((d, i) => item(i, d.title, songs.filter(s => s.disc === i).length, d.lang)));
+}
+function paintGuide() {
+  if (!guideOpen()) return;
+  const s = now();
+  put($("gTitle"), s.title); put($("gDisc"), discs[s.disc].title);
+  document.querySelectorAll("[data-channel]").forEach(b => b.setAttribute("aria-pressed", b.dataset.channel === String(channel)));
+  let when = Date.now() + (length() - (changing ? 0 : deck()?.el.currentTime || 0)) * 1000;
+  const row = (i, lead, disc) => {
+    const n = songs[list[i]], li = document.createElement("li"), b = document.createElement("button"), t = document.createElement("time"), name = document.createElement("b");
+    b.type = "button"; b.dataset.at = i;
+    if (i === at) b.setAttribute("aria-current", "true");
+    t.textContent = lead; put(name, n.title, discs[n.disc].lang);
+    b.append(t, name);
+    if (disc) { const d = document.createElement("small"); put(d, discs[n.disc].title); b.append(d); }
+    li.append(b); return li;
+  };
+  $("gNext").replaceChildren(...Array.from({ length: Math.min(5, list.length - 1) }, (_, k) => {
+    const i = (at + 1 + k) % list.length, n = songs[list[i]];
+    const hour = new Date(when).toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+    when += (n.out || n.seconds) * 1000;
+    return row(i, hour, channel === "mix");
+  }));
+  // El disco elegido se abre con todos sus temas.
+  document.querySelector("#gDiscs ol")?.remove();
+  if (channel !== "mix") {
+    const ol = document.createElement("ol");
+    ol.append(...list.map((_, i) => row(i, i + 1)));
+    document.querySelector(`[data-channel="${channel}"]`).after(ol);
+  }
+}
+function toggleGuide(on = !guideOpen()) {
+  $("guide").classList.toggle("on", on); $("guide").inert = !on;
+  document.querySelector(".bar [data-do=guide]").setAttribute("aria-expanded", on);
+  if (on) { paintGuide(); hideCard(); $("guide").querySelector(".scroll").scrollTop = 0; $("guide").querySelector(".close").focus({ preventScroll: true }); }
+  wake();
+  if (!on) document.querySelector(".bar [data-do=guide]").focus({ preventScroll: true });
+}
+function tune(what) {
+  channel = what; list = orderFor(what);
+  if (!playing) setPlaying(true);
+  change(0);
+  toast(what === "mix" ? "Todo mezclado" : discs[what].title);
+}
+
+// ── Controles ──────────────────────────────────────────────────────────────
+let idleTimer = 0;
+function barHeight() { return tv.classList.contains("off") || $("bar").inert ? 0 : Math.max(0, $("bar").querySelector(".now").getBoundingClientRect().height + $("bar").querySelector(".buttons").offsetHeight + 34 - floor + parseFloat(getComputedStyle($("bar")).paddingBottom)); }
+function setBar(on) {
+  $("bar").inert = !on; tv.classList.toggle("idle", !on);
+  if (!on) document.querySelector(".volume").classList.remove("open");
+  tv.style.setProperty("--lift", barHeight() + "px");
+  run();
+}
+function wake(ms = 3500) {
+  if (tv.classList.contains("off")) return;
+  clearTimeout(idleTimer);
+  if ($("bar").inert) setBar(true);
+  idleTimer = setTimeout(rest, ms);
+}
+function rest() {
+  if (guideOpen()) return void (idleTimer = setTimeout(rest, 3500));
+  if ($("bar").contains(document.activeElement)) document.activeElement.blur();
+  setBar(false);
+}
+const fullEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+const goFull = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+if (!goFull) document.querySelector("[data-do=full]").hidden = true; // el iPhone no lo permite en páginas
+if (!goFull) document.querySelector("[data-do=full]").style.display = "none";
+const actions = {
+  prev: () => change(at - 1), next: () => change(at + 1),
+  play: () => playing ? pause() : play(),
+  mute: () => {
+    const v = document.querySelector(".volume");
+    if (innerWidth <= 600 && !v.classList.contains("open")) return v.classList.add("open");
+    setVolume(volume || .6, !muted && volume > 0);
+  },
+  subs: () => {
+    subsOn = !subsOn; saved.set("subs", subsOn);
+    paintSubs(); showLine();
+    toast(!subsOn ? "Sin subtítulos" : now().subs ? "Con subtítulos" : "Con subtítulos (este tema no tiene)");
+  },
+  full: async () => {
+    try { await (fullEl() ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : goFull.call(document.documentElement)); }
+    catch { toast("Este navegador no permite la pantalla completa acá"); }
+  },
+  guide: () => toggleGuide(),
+};
+for (const e of ["fullscreenchange", "webkitfullscreenchange"]) document.addEventListener(e, () => {
+  const b = document.querySelector("[data-do=full]"), on = !!fullEl();
+  b.querySelector("use").setAttribute("href", on ? "#i-unfull" : "#i-full");
+  b.setAttribute("aria-label", b.title = on ? "Salir de pantalla completa" : "Pantalla completa");
+});
+$("volume").addEventListener("input", e => { setVolume(e.target.value / 100); wake(); });
+
+tv.addEventListener("click", e => {
+  if (tv.classList.contains("off")) return;
+  const b = e.target.closest("button");
+  if (b?.dataset.do) actions[b.dataset.do]();
+  else if (b?.dataset.at) change(+b.dataset.at);
+  else if (b?.dataset.channel) tune(b.dataset.channel === "mix" ? "mix" : +b.dataset.channel);
+  else if (guideOpen() && !e.target.closest(".guide")) toggleGuide(false);
+});
+// Con mouse, moverlo muestra los controles; con el dedo, un toque los muestra o los esconde.
+tv.addEventListener("pointermove", e => { if (e.pointerType === "mouse" && (e.movementX || e.movementY)) wake(); });
+tv.addEventListener("pointerup", e => {
+  if (e.pointerType === "mouse") return;
+  if (!$("bar").inert && !guideOpen() && !e.target.closest(".bar,.guide")) rest(); else wake(5000);
+});
+tv.addEventListener("focusin", () => wake(6000));
+
+// Teclado y control remoto: las flechas recorren los botones y OK elige.
+addEventListener("keydown", e => {
+  if (tv.classList.contains("off") || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key, onRange = document.activeElement === $("volume");
+  const keys = { n: "next", p: "prev", m: "mute", s: "subs", c: "subs", f: "full", g: "guide", MediaTrackNext: "next", MediaTrackPrevious: "prev", MediaPlayPause: "play", MediaPlay: "play", MediaPause: "play" };
+  const todo = keys[k.length === 1 ? k.toLowerCase() : k];
+  if (todo) { e.preventDefault(); actions[todo](); return wake(); }
+  if (k === " " && document.activeElement?.tagName !== "BUTTON") { e.preventDefault(); actions.play(); return wake(); }
+  if (guideOpen() && ["Escape", "GoBack", "BrowserBack", "ArrowLeft"].includes(k)) { e.preventDefault(); return toggleGuide(false); }
+  if (!k.startsWith("Arrow") && k !== "Enter") return;
+  const hidden = $("bar").inert;
+  wake(6000);
+  if (hidden) { e.preventDefault(); return document.querySelector("[data-do=play]").focus(); }
+  if (k === "Enter") return;
+  const zone = guideOpen() ? $("guide") : $("bar"), all = [...zone.querySelectorAll("button, input")].filter(x => x.offsetParent), i = all.indexOf(document.activeElement);
+  if (onRange && (k === "ArrowUp" || k === "ArrowDown")) { e.preventDefault(); return setVolume(Math.min(1, Math.max(0, volume + (k === "ArrowUp" ? .1 : -.1)))); }
+  if (!guideOpen() && k === "ArrowUp") { e.preventDefault(); return toggleGuide(true); }
+  if (onRange && k !== "ArrowRight" && k !== "ArrowLeft") return;
+  e.preventDefault();
+  const step = k === "ArrowRight" || k === "ArrowDown" ? 1 : -1;
+  const to = all[i < 0 ? 0 : Math.min(all.length - 1, Math.max(0, i + step))];
+  to.focus(); to.scrollIntoView({ block: "nearest" });
+});
+
+if ("mediaSession" in navigator) for (const [k, f] of [["play", () => play()], ["pause", () => pause()], ["previoustrack", actions.prev], ["nexttrack", actions.next]])
+  try { navigator.mediaSession.setActionHandler(k, f); } catch {}
+
+// La pantalla no se apaga mientras hay música.
+let lock = null;
+async function keepAwake() {
+  try {
+    if (playing && !document.hidden) lock ??= await navigator.wakeLock?.request("screen");
+    else { await lock?.release(); lock = null; }
+    lock?.addEventListener("release", () => { lock = null; });
+  } catch { lock = null; }
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { cancelAnimationFrame(frameId); frameId = 0; }
+  else { if (playing) ctx?.resume().catch(() => {}); run(); showLine(); }
+  keepAwake();
+});
+
+$("power").addEventListener("click", async () => {
+  if (!songs.length) { try { await ready; } catch { return location.reload(); } }
+  if (ctx) return;
+  openAudio();
+  setPlaying(true);
+  tv.classList.remove("off"); tv.classList.add("idle");
+  $("start").inert = true;
+  change(at);
+});
+
+openStage();
+new ResizeObserver(() => { fit(); if (!tv.classList.contains("off")) tv.style.setProperty("--lift", barHeight() + "px"); }).observe(tv);
+
+// Para las pruebas automáticas.
+window.faderTV = { get state() { return { at, song: now(), list, channel, playing, changing, live, time: deck()?.el.currentTime, bars, peaks, quality, ctx: ctx?.state, scene: sceneName, stage: !!stage?.ready }; }, go: i => { list = songs.map((_, k) => k); return change(i); }, get audio() { return deck()?.el; } };

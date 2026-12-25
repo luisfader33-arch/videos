@@ -1,0 +1,16 @@
+# Fader TV Spectrum
+
+Un canal que pasa solo videos musicales con audiospectrum, sin parar: 148 canciones de 10 discos, con su fondo en movimiento y 87 con subtítulos.
+
+Es una página aparte de [Fader TV](https://luisfader31.github.io/fadertv/). Los fondos y los subtítulos están copiados acá; la música se reproduce desde donde ya está publicada, así que esas páginas tienen que seguir en línea.
+
+- `index.html`, `tv.css`, `js/tv.js`: la pantalla, los controles y el audio.
+- `js/scene.js`: el fondo animado y el espectro.
+- `data/catalog.json`: discos, fondos y canciones, en orden. Cada canción lleva su fondo (`scene`), su volumen (`gain`) y dónde termina (`out`).
+- `subs/`: un verso por línea, `[desde, hasta, texto]` en segundos. Se puede corregir a mano.
+
+Cuando cambie algo en el repo `fadertv`: `python3 tools/build.py ../fadertv`
+
+Para probarla en la compu: `python3 -m http.server 8000` y abrir http://localhost:8000
+
+Teclado: espacio pausa, N siguiente, P anterior, S subtítulos, M silencio, F pantalla completa, G guía. Con las flechas y Enter se maneja desde un control remoto.
