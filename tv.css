@@ -25,6 +25,17 @@ svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.8; strok
 #tv.idle { cursor: none; }
 #scene, #scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 #scene { background: var(--night) center / cover no-repeat; }
+/* Videoclip: llena la pantalla; en pantallas paradas se ve entero, rodeado de su propia luz. */
+#clip, #bars { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; overflow: hidden; background: var(--night); }
+#bars { background: linear-gradient(to top, rgba(7, 6, 10, .72), transparent 46%); pointer-events: none; }
+.clip #clip, .clip #bars { visibility: visible; }
+#clip video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; visibility: hidden; }
+.clip #clip video.on { visibility: visible; }
+#glow { display: none; }
+@media (max-aspect-ratio: 5/4) {
+  #glow { display: block; position: absolute; inset: -8%; width: 116%; height: 116%; filter: blur(36px) brightness(.5); }
+  #clip video { inset: auto 0; top: 35%; height: 56.25vw; transform: translateY(-50%); }
+}
 #probe { position: absolute; visibility: hidden; width: var(--spec); height: var(--floor); }
 .bug { position: absolute; top: max(4vh, env(safe-area-inset-top)); right: var(--x); width: 2.3rem; height: 2.3rem; opacity: .62; transition: opacity .6s; }
 .off .bug { opacity: 0; }

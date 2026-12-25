@@ -8,16 +8,19 @@ const mmss = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + 
 const saved = { get(k, or) { try { return JSON.parse(localStorage.getItem("fadertv-spectrum-" + k)) ?? or; } catch { return or; } },
                 set(k, v) { try { localStorage.setItem("fadertv-spectrum-" + k, JSON.stringify(v)); } catch {} } };
 
-const audioUrl = async song => song.src; // dónde está el audio de cada canción
+const audioUrl = async song => song.video || song.src; // dónde está el audio de cada canción; si tiene videoclip, suena el del video
 
 let discs = [], songs = [], scenes = {};
-let list = [], at = 0, channel = "mix"; // qué se pasa: "mix" o el número de un disco
+let list = [], at = 0, channel = "mix"; // qué se pasa: "mix", "clips" o el número de un disco
 const now = () => songs[list[at]];
 
 const ready = (async () => {
   const r = await fetch("data/catalog.json", { cache: "no-cache" });
   if (!r.ok) throw new Error("catalog " + r.status);
   ({ discs, songs, scenes } = await r.json());
+  // Los videoclips se anotan aparte: cada uno reemplaza al fondo animado de su canción.
+  const clips = await fetch("data/videos.json", { cache: "no-cache" }).then(v => v.ok ? v.json() : []).catch(() => []);
+  for (const c of clips) Object.assign(songs.find(s => s.src === c.src) ?? {}, c);
   list = orderFor("mix");
   setScene(now().scene);
   fillDiscs();
@@ -26,6 +29,7 @@ ready.catch(() => { $("startNote").textContent = "No se pudo cargar el canal. Re
 
 // Mezcla todo sin repetir el mismo fondo dos veces seguidas.
 function orderFor(what) {
+  if (what === "clips") return songs.flatMap((s, i) => s.video ? [i] : []);
   if (what !== "mix") return songs.flatMap((s, i) => s.disc === what ? [i] : []);
   const groups = {}, out = [];
   songs.forEach((s, i) => (groups[s.scene] ??= []).push(i));
@@ -38,7 +42,8 @@ function orderFor(what) {
     if (!pick) pick = free.find(k => (dice -= groups[k].length) < 0) ?? free[0] ?? last;
     out.push(groups[last = pick].pop());
   }
-  return out;
+  const clip = out.findIndex(i => songs[i].video); // se empieza por un videoclip
+  return clip > 0 ? [...out.slice(clip), ...out.slice(0, clip)] : out;
 }
 
 // ── Audio ──────────────────────────────────────────────────────────────────
@@ -59,9 +64,10 @@ function openAudio() {
   const hz = ctx.sampleRate / analyser.fftSize;
   edges = Array.from({ length: BARS + 1 }, (_, k) => 45 * (14000 / 45) ** (k / BARS) / hz);
   decks = [0, 1].map(n => {
-    const el = new Audio(), gain = ctx.createGain();
+    const el = document.createElement("video"), gain = ctx.createGain();
     el.crossOrigin = "anonymous"; // necesario para poder leer el espectro
-    el.preload = "auto";
+    el.preload = "auto"; el.playsInline = true; el.disablePictureInPicture = true;
+    $("clip").append(el);
     ctx.createMediaElementSource(el).connect(gain).connect(analyser);
     // El toque en «Encender» habilita las dos bandejas en celulares y televisores.
     el.src = "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==";
@@ -87,8 +93,8 @@ function cue(d, song) {
     const url = await audioUrl(song);
     if (d.song !== song) return;
     await new Promise((ok, no) => {
-      const done = e => { d.el.removeEventListener("canplay", done); d.el.removeEventListener("error", done); clearTimeout(limit); e?.type === "canplay" ? ok() : no(new Error("audio")); };
-      const limit = setTimeout(done, 25000);
+      const done = e => { d.el.removeEventListener("canplay", done); d.el.removeEventListener("error", done); clearTimeout(limit); e?.type === "canplay" || (!e && song.video && d.el.readyState) ? ok() : no(new Error("audio")); };
+      const limit = setTimeout(done, song.video ? 12000 : 25000) /* hay celulares que no adelantan video hasta que arranca */;
       d.el.addEventListener("canplay", done); d.el.addEventListener("error", done);
       d.el.src = url;
       d.el.load();
@@ -132,6 +138,7 @@ async function change(to, { soft = false } = {}) {
   failed = 0;
   fade(old.gain, 0, .4);
   setTimeout(() => { if (mine === turn) { old.el.pause(); cueNext(); } }, 450);
+  showClip(song);
   setScene(song.scene);
   loadSubs(song);
   paintSong();
@@ -239,6 +246,7 @@ function openStage() {
 function fit() {
   const w = tv.clientWidth, h = tv.clientHeight, k = Math.min(devicePixelRatio || 1, 2, 1920 / Math.max(w, h)) * quality;
   canvas.width = Math.max(2, Math.round(w * k)); canvas.height = Math.max(2, Math.round(h * k));
+  $("bars").width = canvas.width; $("bars").height = canvas.height;
   measure(); if (!frameId) draw();
 }
 let floor = 0, spec = 0;
@@ -246,6 +254,26 @@ function measure() { // los mismos lugares que en tv.css
   const h = tv.clientHeight, m = Math.max(4 * tv.clientWidth / 100, 0);
   floor = $("probe").offsetHeight; spec = $("probe").offsetWidth;
   box[0] = m / tv.clientWidth; box[2] = 1 - 2 * box[0];
+}
+// Videoclip: se ve la bandeja que suena, y el espectro va en un lienzo aparte, encima del video.
+const flat = $("bars").getContext("2d"), glow = $("glow").getContext("2d");
+let clip = null;
+function showClip(song) {
+  clip = song.video ? deck().el : null;
+  decks.forEach(d => d.el.classList.toggle("on", d.el === clip));
+  tv.classList.toggle("clip", !!clip);
+}
+function drawClip() {
+  const c = $("bars"), w = c.width, h = c.height, x0 = box[0] * w, step = box[2] * w / BARS, y0 = box[1] * h, tall = box[3] * h;
+  if (tv.clientWidth / tv.clientHeight <= 1.25 && clip.readyState > 1) glow.drawImage(clip, 0, 0, 32, 18); // luz del video alrededor
+  flat.clearRect(0, 0, w, h);
+  const paint = flat.createLinearGradient(0, y0, 0, y0 - tall);
+  paint.addColorStop(0, "#ffcc73"); paint.addColorStop(1, "#ff8cbf");
+  flat.fillStyle = paint; flat.globalAlpha = .9;
+  for (let k = 0; k < BARS; k++) { const n = .003 * h + bars[k] * tall; flat.fillRect(x0 + (k + .23) * step, y0 - n, step * .54, n); }
+  flat.fillStyle = "#fff7eb"; flat.globalAlpha = .95;
+  const thick = Math.max(2, .0034 * h);
+  for (let k = 0; k < BARS; k++) flat.fillRect(x0 + (k + .11) * step, y0 - .010 * h - peaks[k] * tall - thick / 2, step * .78, thick);
 }
 function setScene(name) {
   sceneName = name; seed = (list[at] * .618) % 1;
@@ -278,7 +306,8 @@ function draw(dt = 0) {
   if (Math.abs(goal - lift) < .5 || !dt) lift = goal;
   box[1] = tv.classList.contains("off") ? 3 : 1 - (floor + lift) / h; box[3] = spec / h;
   const el = deck()?.el, bass = (bars[2] + bars[4] + bars[6] + bars[8]) / 4;
-  if (stage?.ready) stage.draw({ time: still ? 0 : clock, progress: el && now() ? el.currentTime / length() : 0, bass: still ? 0 : bass, bars, peaks, box, seed });
+  if (clip) drawClip();
+  else if (stage?.ready) stage.draw({ time: still ? 0 : clock, progress: el && now() ? el.currentTime / length() : 0, bass: still ? 0 : bass, bars, peaks, box, seed });
   return peak > .004 || lift !== goal;
 }
 function frame(t) {
@@ -292,7 +321,7 @@ function frame(t) {
   if (raw < 300 && ++count) slow += raw;
   if (count === 60) { if (slow / 60 > 42 && quality > .5) { quality *= .75; fit(); } count = slow = 0; }
 }
-function run() { if (!frameId && !document.hidden && stage) { last = performance.now(); count = slow = 0; frameId = requestAnimationFrame(frame); } }
+function run() { if (!frameId && !document.hidden && (stage || clip)) { last = performance.now(); count = slow = 0; frameId = requestAnimationFrame(frame); } }
 
 // ── Lo que se lee ──────────────────────────────────────────────────────────
 let cardTimer = 0, toastTimer = 0;
@@ -324,13 +353,14 @@ function paintTime() {
 // ── Guía ───────────────────────────────────────────────────────────────────
 const guideOpen = () => $("guide").classList.contains("on");
 function fillDiscs() {
-  const item = (key, name, count, lang) => {
+  const item = (key, name, count, lang, what = "tema") => {
     const b = document.createElement("button"), n = document.createElement("b"), c = document.createElement("small");
     b.type = "button"; b.dataset.channel = key;
-    put(n, name, lang); c.textContent = `${count} temas`;
+    put(n, name, lang); c.textContent = `${count} ${what}${count === 1 ? "" : "s"}`;
     b.append(n, c); return b;
   };
-  $("gDiscs").replaceChildren(item("mix", "Todo mezclado", songs.length), ...discs.map((d, i) => item(i, d.title, songs.filter(s => s.disc === i).length, d.lang)));
+  const clips = songs.filter(s => s.video).length;
+  $("gDiscs").replaceChildren(item("mix", "Todo mezclado", songs.length), ...(clips ? [item("clips", "Videoclips", clips, "", "video")] : []), ...discs.map((d, i) => item(i, d.title, songs.filter(s => s.disc === i).length, d.lang)));
 }
 function paintGuide() {
   if (!guideOpen()) return;
@@ -344,14 +374,15 @@ function paintGuide() {
     if (i === at) b.setAttribute("aria-current", "true");
     t.textContent = lead; put(name, n.title, discs[n.disc].lang);
     b.append(t, name);
-    if (disc) { const d = document.createElement("small"); put(d, discs[n.disc].title); b.append(d); }
+    const sub = [disc && discs[n.disc].title, n.video && channel !== "clips" && "Videoclip"].filter(Boolean).join(" · ");
+    if (sub) { const d = document.createElement("small"); put(d, sub); b.append(d); }
     li.append(b); return li;
   };
   $("gNext").replaceChildren(...Array.from({ length: Math.min(5, list.length - 1) }, (_, k) => {
     const i = (at + 1 + k) % list.length, n = songs[list[i]];
     const hour = new Date(when).toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
     when += (n.out || n.seconds) * 1000;
-    return row(i, hour, channel === "mix");
+    return row(i, hour, channel === "mix" || channel === "clips");
   }));
   // El disco elegido se abre con todos sus temas.
   document.querySelector("#gDiscs ol")?.remove();
@@ -372,7 +403,7 @@ function tune(what) {
   channel = what; list = orderFor(what);
   if (!playing) setPlaying(true);
   change(0);
-  toast(what === "mix" ? "Todo mezclado" : discs[what].title);
+  toast(what === "mix" ? "Todo mezclado" : what === "clips" ? "Videoclips" : discs[what].title);
 }
 
 // ── Controles ──────────────────────────────────────────────────────────────
@@ -430,7 +461,7 @@ tv.addEventListener("click", e => {
   const b = e.target.closest("button");
   if (b?.dataset.do) actions[b.dataset.do]();
   else if (b?.dataset.at) change(+b.dataset.at);
-  else if (b?.dataset.channel) tune(b.dataset.channel === "mix" ? "mix" : +b.dataset.channel);
+  else if (b?.dataset.channel) tune(isNaN(b.dataset.channel) ? b.dataset.channel : +b.dataset.channel);
   else if (guideOpen() && !e.target.closest(".guide")) toggleGuide(false);
 });
 // Con mouse, moverlo muestra los controles; con el dedo, un toque los muestra o los esconde.
@@ -497,4 +528,4 @@ openStage();
 new ResizeObserver(() => { fit(); if (!tv.classList.contains("off")) tv.style.setProperty("--lift", barHeight() + "px"); }).observe(tv);
 
 // Para las pruebas automáticas.
-window.faderTV = { get state() { return { at, song: now(), list, channel, playing, changing, live, time: deck()?.el.currentTime, bars, peaks, quality, ctx: ctx?.state, scene: sceneName, stage: !!stage?.ready }; }, go: i => { list = songs.map((_, k) => k); return change(i); }, get audio() { return deck()?.el; } };
+window.faderTV = { get state() { return { at, song: now(), list, channel, playing, changing, live, time: deck()?.el.currentTime, bars, peaks, quality, ctx: ctx?.state, scene: sceneName, stage: !!stage?.ready, clip: clip?.currentSrc }; }, go: i => { list = songs.map((_, k) => k); return change(i); }, get audio() { return deck()?.el; } };
