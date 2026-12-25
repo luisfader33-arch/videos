@@ -52,6 +52,8 @@ for a in ALBUMS:
             sub = f"{a}-{file[:-4]}.json"
             shutil.copy(f"{SRC}/albums/{a}/subs/{file[:-4]}.json", os.path.join(HERE, "subs", sub))
             song["subs"] = sub
+        elif os.path.exists(os.path.join(HERE, "subs", f"{a}-{file[:-4]}.json")):
+            song["subs"] = f"{a}-{file[:-4]}.json"  # letra que está solo acá
         m = measured.get(t["src"])
         if m:
             # Todas a un volumen parejo, sin saturar; y sin silencios largos en las puntas.

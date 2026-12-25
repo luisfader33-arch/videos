@@ -160,7 +160,7 @@
 {"title": "La donna nelle ombre", "disc": 9, "seconds": 196, "src": "https://luisfader.github.io/mascheradivenezia/audio/02-la-donna-nelle-ombre.mp3", "scene": "occhi", "gain": 0.716, "out": 195.91},
 {"title": "Tra le Acque e il Silenzio", "disc": 9, "seconds": 203, "src": "https://luisfader.github.io/mascheradivenezia/audio/03-tra-le-acque-e-il-silenzio.mp3", "scene": "luna", "subs": "maschera-03-tra-le-acque-e-il-silenzio.json", "gain": 0.841, "out": 202.91},
 {"title": "Balla con me", "disc": 9, "seconds": 249, "src": "https://luisfader.github.io/mascheradivenezia/audio/04-balla-con-me.mp3", "scene": "bacio", "gain": 0.813, "out": 249.66, "in": 0.92},
-{"title": "Notte di insonnia", "disc": 9, "seconds": 146, "src": "https://luisfader.github.io/mascheradivenezia/audio/05-notte-di-insonnia.mp3", "scene": "escena", "gain": 0.794, "out": 146.54},
+{"title": "Notte di insonnia", "disc": 9, "seconds": 146, "src": "https://luisfader.github.io/mascheradivenezia/audio/05-notte-di-insonnia.mp3", "scene": "escena", "subs": "maschera-05-notte-di-insonnia.json", "gain": 0.794, "out": 146.54},
 {"title": "Baci fantasma", "disc": 9, "seconds": 215, "src": "https://luisfader.github.io/mascheradivenezia/audio/06-baci-fantasma.mp3", "scene": "bacio", "subs": "maschera-06-baci-fantasma.json", "gain": 0.708, "out": 214.96},
 {"title": "Amore lunare", "disc": 9, "seconds": 162, "src": "https://luisfader.github.io/mascheradivenezia/audio/07-amore-lunare.mp3", "scene": "luna", "subs": "maschera-07-amore-lunare.json", "gain": 0.871, "out": 162.4, "in": 0.79},
 {"title": "Cuore puro", "disc": 9, "seconds": 157, "src": "https://luisfader.github.io/mascheradivenezia/audio/08-cuore-puro.mp3", "scene": "occhi", "gain": 0.776, "out": 156.3},
