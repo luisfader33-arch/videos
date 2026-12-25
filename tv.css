@@ -36,6 +36,13 @@ svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.8; strok
   #glow { display: block; position: absolute; inset: -8%; width: 116%; height: 116%; filter: blur(36px) brightness(.5); }
   #clip video { inset: auto 0; top: 35%; height: 56.25vw; transform: translateY(-50%); }
 }
+/* Videos con la letra dibujada: se ven enteros y el espectro va fino, por debajo de la letra. */
+.fixed #clip video { object-fit: contain; }
+.fixed #glow { display: block; position: absolute; inset: -8%; width: 116%; height: 116%; filter: blur(36px) brightness(.5); }
+@media (min-aspect-ratio: 5/4) {
+  #tv.fixed { --floor: 1vh; --spec: 5vh; }
+  .fixed #bars { background: linear-gradient(to top, rgba(7, 6, 10, .75), transparent 12%); }
+}
 #probe { position: absolute; visibility: hidden; width: var(--spec); height: var(--floor); }
 .bug { position: absolute; top: max(4vh, env(safe-area-inset-top)); right: var(--x); width: 2.3rem; height: 2.3rem; opacity: .62; transition: opacity .6s; }
 .off .bug { opacity: 0; }

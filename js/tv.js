@@ -20,7 +20,15 @@ const ready = (async () => {
   ({ discs, songs, scenes } = await r.json());
   // Los videoclips se anotan aparte: cada uno reemplaza al fondo animado de su canción.
   const clips = await fetch("data/videos.json", { cache: "no-cache" }).then(v => v.ok ? v.json() : []).catch(() => []);
-  for (const c of clips) Object.assign(songs.find(s => s.src === c.src) ?? {}, c);
+  // El que no tiene su canción en el catálogo entra como tema nuevo, en el disco que diga.
+  for (const { album, ...c } of clips) {
+    const song = songs.find(s => s.src === c.src);
+    if (song) { Object.assign(song, c); continue; }
+    if (!album) continue;
+    let disc = discs.findIndex(d => d.title === album.title);
+    if (disc < 0) disc = discs.push(album) - 1;
+    songs.push({ ...c, disc });
+  }
   list = orderFor("mix");
   setScene(now().scene);
   fillDiscs();
@@ -146,7 +154,7 @@ async function change(to, { soft = false } = {}) {
   if (mine !== turn) return;
   changing = false;
   $("curtain").classList.remove("on");
-  showCard();
+  if (!song.fixed) showCard();
 }
 // Una canción que no carga se saltea; si fallan varias seguidas, es la conexión.
 function skipBroken() {
@@ -225,7 +233,7 @@ function paintSubs() {
   const b = document.querySelector("[data-do=subs]");
   b.setAttribute("aria-pressed", subsOn);
   b.classList.toggle("none", !now().subs);
-  b.title = !now().subs ? "Este tema no tiene subtítulos" : subsOn ? "Quitar subtítulos" : "Poner subtítulos";
+  b.title = now().fixed ? "La letra ya viene en el video" : !now().subs ? "Este tema no tiene subtítulos" : subsOn ? "Quitar subtítulos" : "Poner subtítulos";
 }
 
 // ── Escena y espectro ──────────────────────────────────────────────────────
@@ -262,10 +270,12 @@ function showClip(song) {
   clip = song.video ? deck().el : null;
   decks.forEach(d => d.el.classList.toggle("on", d.el === clip));
   tv.classList.toggle("clip", !!clip);
+  tv.classList.toggle("fixed", !!song.fixed); // título y letra ya vienen dibujados en el video
+  measure();
 }
 function drawClip() {
   const c = $("bars"), w = c.width, h = c.height, x0 = box[0] * w, step = box[2] * w / BARS, y0 = box[1] * h, tall = box[3] * h;
-  if (tv.clientWidth / tv.clientHeight <= 1.25 && clip.readyState > 1) glow.drawImage(clip, 0, 0, 32, 18); // luz del video alrededor
+  if ((now().fixed || tv.clientWidth / tv.clientHeight <= 1.25) && clip.readyState > 1) glow.drawImage(clip, 0, 0, 32, 18); // luz del video alrededor
   flat.clearRect(0, 0, w, h);
   const paint = flat.createLinearGradient(0, y0, 0, y0 - tall);
   paint.addColorStop(0, "#ffcc73"); paint.addColorStop(1, "#ff8cbf");
@@ -441,7 +451,7 @@ const actions = {
   subs: () => {
     subsOn = !subsOn; saved.set("subs", subsOn);
     paintSubs(); showLine();
-    toast(!subsOn ? "Sin subtítulos" : now().subs ? "Con subtítulos" : "Con subtítulos (este tema no tiene)");
+    toast(!subsOn ? now().fixed ? "Sin subtítulos (en este tema, la letra es parte del video)" : "Sin subtítulos" : now().subs ? "Con subtítulos" : now().fixed ? "Con subtítulos (en este tema, la letra ya viene en el video)" : "Con subtítulos (este tema no tiene)");
   },
   full: async () => {
     try { await (fullEl() ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : goFull.call(document.documentElement)); }

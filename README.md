@@ -7,7 +7,7 @@ Es una página aparte de [Fader TV](https://luisfader31.github.io/fadertv/). Los
 - `index.html`, `tv.css`, `js/tv.js`: la pantalla, los controles y el audio.
 - `js/scene.js`: el fondo animado y el espectro.
 - `data/catalog.json`: discos, fondos y canciones, en orden. Cada canción lleva su fondo (`scene`), su volumen (`gain`) y dónde termina (`out`).
-- `data/videos.json` y `clips/`: los videoclips. Cada uno reemplaza al fondo animado de la canción con el mismo `src`, con su propio audio, su letra (`subs`) y su duración. Van sin letra fija, porque el canal la pone encima, y con menos de 100 MB, que es el máximo de GitHub.
+- `data/videos.json` y `clips/`: los videoclips. Cada uno reemplaza al fondo animado de la canción con el mismo `src`, con su propio audio, su letra (`subs`) y su duración. Van sin letra fija, porque el canal la pone encima, y con menos de 100 MB, que es el máximo de GitHub. Si el video ya trae la letra dibujada lleva `"fixed": true`; si su canción no está en el catálogo, `album` dice en qué disco entra.
 - `subs/`: un verso por línea, `[desde, hasta, texto]` en segundos. Se puede corregir a mano.
 
 Cuando cambie algo en el repo `fadertv`: `python3 tools/build.py ../fadertv`
