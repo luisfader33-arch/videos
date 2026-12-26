@@ -141,49 +141,57 @@
         "title": "Моја тајна",
         "src": "https://luisfader.github.io/luisfadermusica/audio/dikij-chas/01-moja-tajna.mp3",
         "seconds": 160,
-        "scene": "dikij-velada"
+        "scene": "dikij-velada",
+        "subs": "dikij-01-moja-tajna.json"
       },
       {
         "title": "Љубав и бол",
         "src": "https://luisfader.github.io/luisfadermusica/audio/dikij-chas/02-ljubav-i-bol.mp3",
         "seconds": 162,
-        "scene": "dikij-atardecer"
+        "scene": "dikij-atardecer",
+        "subs": "dikij-02-ljubav-i-bol.json"
       },
       {
         "title": "Дивљи час",
         "src": "https://luisfader.github.io/luisfadermusica/audio/dikij-chas/03-divlji-chas.mp3",
         "seconds": 148,
-        "scene": "dikij-anillos"
+        "scene": "dikij-anillos",
+        "subs": "dikij-03-divlji-chas.json"
       },
       {
         "title": "Хладноћа на планини",
         "src": "https://luisfader.github.io/luisfadermusica/audio/dikij-chas/04-hladnoca-na-planini.mp3",
         "seconds": 202,
-        "scene": "dikij-neon"
+        "scene": "dikij-neon",
+        "subs": "dikij-04-hladnoca-na-planini.json"
       },
       {
         "title": "Ти си мој ветар",
         "src": "https://luisfader.github.io/luisfadermusica/audio/dikij-chas/05-ti-si-moj-vetar.mp3",
         "seconds": 146,
-        "scene": "dikij-atardecer"
+        "scene": "dikij-atardecer",
+        "subs": "dikij-05-ti-si-moj-vetar.json"
       },
       {
         "title": "Kad me pogledaš",
         "src": "https://luisfader.github.io/luisfadermusica/audio/dikij-chas/06-kad-me-pogledas.mp3",
         "seconds": 196,
-        "scene": "dikij-velada"
+        "scene": "dikij-velada",
+        "subs": "dikij-06-kad-me-pogledas.json"
       },
       {
         "title": "Кралица",
         "src": "https://luisfader.github.io/luisfadermusica/audio/dikij-chas/07-kralica.mp3",
         "seconds": 162,
-        "scene": "dikij-neon"
+        "scene": "dikij-neon",
+        "subs": "dikij-07-kralica.json"
       },
       {
         "title": "Судбина моја",
         "src": "https://luisfader.github.io/luisfadermusica/audio/dikij-chas/08-sudbina-moja.mp3",
         "seconds": 204,
-        "scene": "dikij-anillos"
+        "scene": "dikij-anillos",
+        "subs": "dikij-08-sudbina-moja.json"
       }
     ]
   }
