@@ -5,5 +5,5 @@
 {"src": "https://luisfader.github.io/luisfadermusica/audio/mascheradivenezia/23-lume-blu.mp3", "video": "clips/lume-blu.mp4", "fixed": true, "subs": null, "seconds": 190, "gain": 0.933, "out": 190.2},
 {"src": "https://luisfader.github.io/mascheradivenezia/audio/01-maschera-di-venezia.mp3", "video": "clips/maschera-di-venezia.mp4", "subs": "clip-maschera-di-venezia.json", "seconds": 208, "gain": 0.912, "out": 208.06},
 {"title": "Mujer intrigadora", "album": {"title": "Antitango", "lang": "es", "author": "Luis Fader"}, "video": "clips/mujer-intrigadora.mp4", "fixed": true, "scene": "terraza", "seconds": 243, "gain": 0.733, "in": 0.5, "out": 243.5},
-{"title": "Amore d'inverno", "album": {"title": "Итальянское настроение", "lang": "it", "author": "Luis Fader"}, "video": "clips/amore-d-inverno-nuovo.mp4", "titled": true, "subs": "clip-amore-d-inverno.json", "scene": "pista", "seconds": 186, "gain": 0.871, "out": 184}
+{"title": "Amore d'inverno", "album": {"title": "Итальянское настроение", "lang": "it", "author": "Luis Fader"}, "video": "clips/amore-d-inverno.mp4", "whole": true, "subs": "clip-amore-d-inverno.json", "scene": "pista", "seconds": 186, "gain": 0.871, "out": 184}
 ]
