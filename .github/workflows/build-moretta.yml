@@ -1,0 +1,59 @@
+name: Build Moretta videoclip
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'escenas/moretta/**'
+      - '.github/workflows/build-moretta.yml'
+permissions:
+  contents: write
+concurrency:
+  group: moretta-video-build
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare render
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
+          mkdir -p "$RUNNER_TEMP/moretta/scenes"
+          cp escenas/moretta/*.webp "$RUNNER_TEMP/moretta/scenes/"
+          cp escenas/moretta/build_moretta.py "$RUNNER_TEMP/moretta/"
+          curl --retry 4 -fsSL 'https://raw.githubusercontent.com/luisfader/luisfadermusica/main/audio/mascheradivenezia/18-moretta.mp3' -o "$RUNNER_TEMP/moretta/moretta.mp3"
+      - name: Render and verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          python "$RUNNER_TEMP/moretta/build_moretta.py"
+          mkdir -p clips
+          cp "$RUNNER_TEMP/moretta/Moretta - Luis Fader.mp4" clips/moretta.mp4
+          ffprobe -v error -show_entries stream=codec_name,width,height,codec_type:format=duration,size -of json clips/moretta.mp4
+          test "$(stat -c %s clips/moretta.mp4)" -lt 100000000
+      - name: Register video and publish
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('data/videos.json')
+          entries=json.loads(p.read_text())
+          entry={"src":"https://luisfader.github.io/luisfadermusica/audio/mascheradivenezia/18-moretta.mp3","video":"clips/moretta.mp4","whole":True,"spectrum":["#365a9e","#8ea9ed","#e0e9ff"],"side":True,"hush":[0,6.45],"subs":"maschera-18-moretta.json","seconds":150,"gain":0.891,"out":149.8}
+          entries=[x for x in entries if x.get("src")!=entry["src"]]
+          entries.append(entry)
+          p.write_text("[\n"+",\n".join(json.dumps(x,ensure_ascii=False) for x in entries)+"\n]\n")
+          PY
+          git add clips/moretta.mp4 data/videos.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Publish Moretta videoclip and synchronized Italian subtitles"
+          git pull --rebase origin main
+          git push origin HEAD:main
