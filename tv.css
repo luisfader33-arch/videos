@@ -54,6 +54,7 @@ svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.8; strok
   text-shadow: 0 2px 28px rgba(0, 0, 0, .75), 0 1px 4px rgba(0, 0, 0, .6);
   opacity: 0; transform: translateY(calc(-1 * var(--lift))); transition: opacity 1s, transform .4s; pointer-events: none;
 }
+.card.left { left: var(--x); right: 50%; } /* cuando los personajes están a la derecha */
 .card.on { opacity: 1; }
 .card.on:has(~ .guide.on) { opacity: 0; }
 .card h2 { font: 400 clamp(2.1rem, 4.4vw, 6rem)/1.04 var(--title); text-wrap: balance; }
@@ -160,7 +161,7 @@ input::-moz-range-thumb { width: 9px; height: 20px; border: 0; border-radius: 3p
 /* Celular parado */
 @media (max-aspect-ratio: 4/5) {
   :root { --spec: 15vh; }
-  .card { left: var(--x); bottom: calc(var(--floor) + var(--spec) + 17vh); }
+  .card, .card.left { left: var(--x); right: var(--x); bottom: calc(var(--floor) + var(--spec) + 17vh); }
   .card h2 { font-size: clamp(2.3rem, 10.5vw, 5rem); }
   .subs { font-size: clamp(1.25rem, 5.2vw, 2.6rem); }
   .curtain { flex-direction: column; }

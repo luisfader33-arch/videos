@@ -148,6 +148,7 @@ async function change(to, { soft = false } = {}) {
   setTimeout(() => { if (mine === turn) { old.el.pause(); cueNext(); } }, 450);
   showClip(song);
   setScene(song.scene);
+  $("card").classList.toggle("left", !song.video && scenes[song.scene].card === "left");
   loadSubs(song);
   paintSong();
   await Promise.race([Promise.all([sceneReady, wait(soft ? 1100 : 750)]), wait(7000)]);

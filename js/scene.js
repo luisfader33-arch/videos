@@ -169,6 +169,13 @@ void main() {
   float along = dot(p, vec2(-.36, .933)), side = abs(dot(p, vec2(.933, .36)));
   float tail = smoothstep(-.46, .36, along) * smoothstep(.46, .40, along);
   float a = smoothstep(1., .4, side / (.004 + mix(.016, .062, k.z) * tail)) * step(abs(along), .46) * k.w * (.25 + .75 * tail);
+#ifdef CALM
+  a *= 1. - k.z; // lluvia tranquila: sin gotas negras
+#endif
+#ifdef GLASS
+  // Lluvia detrás de una ventana: solo se ve a través de los vidrios.
+  a *= texture2D(mask, cam.xy + cam.zw * vec2(gl_FragCoord.x / size.x, 1. - gl_FragCoord.y / size.y)).r;
+#endif
   gl_FragColor = vec4(mix(vec3(.74, .74, .95), vec3(.035, .03, .06), k.z), a);
 #elif defined(SNOW)
   // Los copos solo se ven a través de los vidrios.
@@ -273,9 +280,9 @@ export function createStage(canvas) {
       wanted = next;
       const pics = await Promise.all([loadImage(dir + next.image), loadImage(dir + next.mask)]);
       if (wanted !== next) return;
-      const define = { snow: "#define SNOW\n", rain: "#define SKY\n#define RAIN\n", clouds: "#define SKY\n", dust: "#define DUST\n" }[next.effect] || "";
+      const define = { snow: "#define SNOW\n", window: "#define SNOW\n", rain: "#define SKY\n#define RAIN\n", clouds: "#define SKY\n", dust: "#define DUST\n" }[next.effect] || "";
       const count = Math.min(256, next.drops || next.snow || next.dust || next.leaves || 0);
-      const back = program("back", VERT, FRAG, define), fall = count ? program("fall", FALL_VERT, FALL_FRAG, define) : null;
+      const back = program("back", VERT, FRAG, define), fall = count ? program("fall", FALL_VERT, FALL_FRAG, next.effect === "window" ? "#define RAIN\n#define CALM\n#define GLASS\n" : (next.calm ? "#define CALM\n" : "") + define) : null;
       pics.forEach((pic, i) => {
         gl.activeTexture(gl.TEXTURE0 + i);
         gl.bindTexture(gl.TEXTURE_2D, textures[i]);
@@ -293,7 +300,7 @@ export function createStage(canvas) {
       gl.uniform1f(back.u.lamp, l.lamp + bass * .5);
       gl.uniform1f(back.u.t, time);
       gl.uniform1f(back.u.hor, scene.horizon || 0);
-      if (back.u.bolt) gl.uniform3fv(back.u.bolt, boltAt(time));
+      if (back.u.bolt) gl.uniform3fv(back.u.bolt, scene.calm ? [0, 0, 0] : boltAt(time)); // lluvia tranquila: sin relámpagos
       gl.uniform4fv(back.u.b, bars);
       gl.uniform4fv(back.u.pk, peaks);
       gl.uniform4fv(back.u.box, box);

@@ -67,6 +67,11 @@ for a in ALBUMS:
             song |= {k: old[t["src"]][k] for k in ("gain", "out", "in") if k in old.get(t["src"], {})}
         songs.append(song)
 
+# Fondos que están solo acá, y qué fondo va con cada canción según su clima y su letra: mandan sobre lo anterior.
+extra = load(os.path.join(HERE, "data", "fondos.json"))
+scenes |= extra["scenes"]
+for song in songs: song["scene"] = extra["songs"].get(song["src"], song["scene"])
+
 rows = lambda xs: "[\n" + ",\n".join(json.dumps(x, ensure_ascii=False) for x in xs) + "\n]"
 with open(out, "w", encoding="utf-8") as f:
     f.write('{"discs":' + rows(discs) + ',\n"scenes":{\n' + ",\n".join(json.dumps(k) + ":" + json.dumps(v) for k, v in scenes.items()) + '\n},\n"songs":' + rows(songs) + "}\n")
