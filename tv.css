@@ -47,7 +47,7 @@ svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.8; strok
 }
 #tv.silk #bars { background: linear-gradient(to bottom, rgba(5, 8, 22, .55), transparent 20%); }
 #tv.low #bars { background: linear-gradient(to top, rgba(28, 6, 24, .62), transparent 34%); }
-#tv.side #bars { background: linear-gradient(to right, rgba(20, 5, 16, .5), transparent 20%), linear-gradient(to top, rgba(7, 6, 10, .55), transparent 22%); }
+#tv.side #bars { background: linear-gradient(to right, rgba(6, 7, 24, .55), transparent 20%), linear-gradient(to top, rgba(7, 6, 10, .55), transparent 22%); }
 @media (min-aspect-ratio: 5/4) { #tv.side { --floor: 3vh; --spec: 2vh; } } /* sin barras abajo, la letra puede bajar */
 @media (max-aspect-ratio: 5/4) { #tv.side .card { left: 29vw; } } /* el título, al lado de las hebras */
 #probe { position: absolute; visibility: hidden; width: var(--spec); height: var(--floor); }

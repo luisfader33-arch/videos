@@ -70,6 +70,8 @@ for a in ALBUMS:
 # Fondos que están solo acá, y qué fondo va con cada canción según su clima y su letra: mandan sobre lo anterior.
 extra = load(os.path.join(HERE, "data", "fondos.json"))
 scenes |= extra["scenes"]
+for d in discs:
+    if d["title"] in extra["tones"]: d["tones"] = extra["tones"][d["title"]]
 for song in songs: song["scene"] = extra["songs"].get(song["src"], song["scene"])
 
 rows = lambda xs: "[\n" + ",\n".join(json.dumps(x, ensure_ascii=False) for x in xs) + "\n]"

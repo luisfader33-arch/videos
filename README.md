@@ -16,3 +16,5 @@ Cuando cambie algo en el repo `fadertv`: `python3 tools/build.py ../fadertv`
 Para probarla en la compu: `python3 -m http.server 8000` y abrir http://localhost:8000
 
 Teclado: espacio pausa, N siguiente, P anterior, S subtítulos, M silencio, F pantalla completa, G guía. Con las flechas y Enter se maneja desde un control remoto.
+
+El espectro de cada disco puede llevar sus propios colores: `tones` en `data/fondos.json` (abajo, arriba y fader). «Maschera di Venezia» usa los tonos claros del vestido de Natalia, también en sus videoclips. Antes, «Dell'amore parliamo dopo» tenía las hebras rosas (`"spectrum": ["#c2246f", "#ff6fb1", "#ffdcee"]`) y «I tuoi occhi» el celeste de los ojos (`["#4a68b8", "#5aa6e6", "#cfe8ff"]`).

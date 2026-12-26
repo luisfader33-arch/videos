@@ -24,6 +24,7 @@ uniform vec3 tint;      // color del ambiente según el momento
 uniform float t, lamp, hor;  // segundos, brillo de las luces, altura del horizonte
 uniform vec3 bolt;       // relámpago: fuerza y posición
 uniform vec4 b[${BARS / 4}], pk[${BARS / 4}]; // espectro y sus picos
+uniform vec3 hue[3];     // colores del espectro: abajo, arriba y fader
 uniform vec4 box;        // lugar del espectro en pantalla: x, piso, ancho, alto
 uniform float px;        // alto de un píxel
 vec2 bar(float i) {
@@ -102,10 +103,10 @@ void main() {
   if (y > -.002 && y < box.w * 1.2 && x > 0. && x < ${BARS}.) {
     vec2 l = bar(floor(x));
     float side = abs(fract(x) - .5), h = .003 + l.x * box.w, knob = .010 + l.y * box.w;
-    vec3 color = mix(vec3(1., .80, .45), vec3(1., .55, .75), clamp(y / box.w, 0., 1.));
+    vec3 color = mix(hue[0], hue[1], clamp(y / box.w, 0., 1.));
     o += color * l.x * .22 * exp(-max(y - h, 0.) / (box.w * .14)) * smoothstep(.5, .1, side);
     o = mix(o, color, .9 * smoothstep(.29, .25, side) * step(0., y) * smoothstep(h, h - px * 1.5, y));
-    o = mix(o, vec3(1., .97, .92), .95 * smoothstep(.41, .37, side) * smoothstep(px * 1.5, 0., abs(y - knob) - .0016));
+    o = mix(o, hue[2], .95 * smoothstep(.41, .37, side) * smoothstep(px * 1.5, 0., abs(y - knob) - .0016));
   }
   gl_FragColor = vec4(o, 1.);
 }`;
@@ -290,7 +291,7 @@ export function createStage(canvas) {
       });
       scene = { ...next, back, fall, count };
     },
-    draw({ time, progress, bass, bars, peaks, box, seed }) {
+    draw({ time, progress, bass, bars, peaks, box, seed, tones }) {
       if (!scene) return;
       const { back, fall, count } = scene, l = lightAt(scene.light, progress);
       const cam = cameraAt(time, canvas.width / canvas.height, scene.focus, seed);
@@ -303,6 +304,7 @@ export function createStage(canvas) {
       if (back.u.bolt) gl.uniform3fv(back.u.bolt, scene.calm ? [0, 0, 0] : boltAt(time)); // lluvia tranquila: sin relámpagos
       gl.uniform4fv(back.u.b, bars);
       gl.uniform4fv(back.u.pk, peaks);
+      gl.uniform3fv(back.u.hue, tones.flatMap(c => [1, 3, 5].map(k => parseInt(c.slice(k, k + 2), 16) / 255)));
       gl.uniform4fv(back.u.box, box);
       gl.uniform4fv(back.u.cam, cam);
       gl.uniform1f(back.u.px, 1 / canvas.height);

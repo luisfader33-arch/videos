@@ -8,7 +8,7 @@
 {"title": "Паутина разочарования", "lang": "ru", "author": "Роберт Фадер"},
 {"title": "Встреча с самой собой", "lang": "ru", "author": "Роберт Фадер"},
 {"title": "Onde d'amore", "lang": "it", "author": "Roberto Fader"},
-{"title": "Maschera di Venezia", "lang": "it", "author": "Roberto Fader"}
+{"title": "Maschera di Venezia", "lang": "it", "author": "Roberto Fader", "tones": ["#93a0f7", "#c3cbff", "#f6f4ff"]}
 ],
 "scenes":{
 "mate":{"image": "mate.webp", "mask": "mate-mascara.webp", "effect": "clouds", "horizon": 0.26, "leaves": 14, "light": [[0, [0.92, 0.94, 1.04], 0.95], [0.3, [1.02, 1, 0.98], 1], [0.6, [1.05, 1.01, 0.94], 1.05], [0.85, [1.05, 0.95, 0.86], 1.1], [1, [1, 0.97, 0.95], 1]], "focus": [0.3, 0.66]},

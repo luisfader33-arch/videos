@@ -278,17 +278,20 @@ function showClip(song) {
   tv.classList.toggle("fixed", !!song.fixed); // título y letra ya vienen dibujados en el video
   measure();
 }
+// Colores del espectro, de abajo hacia arriba: los del videoclip, los de su disco o los del canal.
+const TONES = ["#ffcc73", "#ff8cbf", "#fff7eb"];
+const tones = () => now()?.spectrum || discs[now()?.disc]?.tones || TONES;
 function drawClip() {
   const c = $("bars"), w = c.width, h = c.height, x0 = box[0] * w, step = box[2] * w / BARS, y0 = box[1] * h, tall = box[3] * h;
   if ((now().fixed || now().whole || tv.clientWidth / tv.clientHeight <= 1.25) && clip.readyState > 1) glow.drawImage(clip, 0, 0, 32, 18); // luz del video alrededor
   flat.clearRect(0, 0, w, h);
   if (now().side) return drawThreads(now(), w, h);
   if (now().spectrum) return drawSilk(now().spectrum, w, h, now().low);
-  const paint = flat.createLinearGradient(0, y0, 0, y0 - tall);
-  paint.addColorStop(0, "#ffcc73"); paint.addColorStop(1, "#ff8cbf");
+  const [low, high, cap] = tones(), paint = flat.createLinearGradient(0, y0, 0, y0 - tall);
+  paint.addColorStop(0, low); paint.addColorStop(1, high);
   flat.fillStyle = paint; flat.globalAlpha = .9;
   for (let k = 0; k < BARS; k++) { const n = .003 * h + bars[k] * tall; flat.fillRect(x0 + (k + .23) * step, y0 - n, step * .54, n); }
-  flat.fillStyle = "#fff7eb"; flat.globalAlpha = .95;
+  flat.fillStyle = cap; flat.globalAlpha = .95;
   const thick = Math.max(2, .0034 * h);
   for (let k = 0; k < BARS; k++) flat.fillRect(x0 + (k + .11) * step, y0 - .010 * h - peaks[k] * tall - thick / 2, step * .78, thick);
 }
@@ -407,7 +410,7 @@ function draw(dt = 0) {
   box[1] = tv.classList.contains("off") ? 3 : 1 - (floor + lift) / h; box[3] = spec / h;
   const el = deck()?.el, bass = (bars[2] + bars[4] + bars[6] + bars[8]) / 4;
   if (clip) drawClip();
-  else if (stage?.ready) stage.draw({ time: still ? 0 : clock, progress: el && now() ? el.currentTime / length() : 0, bass: still ? 0 : bass, bars, peaks, box, seed });
+  else if (stage?.ready) stage.draw({ time: still ? 0 : clock, progress: el && now() ? el.currentTime / length() : 0, bass: still ? 0 : bass, bars, peaks, box, seed, tones: tones() });
   return peak > .004 || lift !== goal;
 }
 function frame(t) {
