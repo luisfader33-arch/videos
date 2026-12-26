@@ -22,7 +22,7 @@ const ready = (async () => {
   const clips = await fetch("data/videos.json", { cache: "no-cache" }).then(v => v.ok ? v.json() : []).catch(() => []);
   // El que no tiene su canción en el catálogo entra como tema nuevo, en el disco que diga.
   for (const { album, ...c } of clips) {
-    const song = songs.find(s => s.src === c.src);
+    const song = c.src && songs.find(s => s.src === c.src);
     if (song) { Object.assign(song, c); continue; }
     if (!album) continue;
     let disc = discs.findIndex(d => d.title === album.title);
@@ -155,7 +155,7 @@ async function change(to, { soft = false } = {}) {
   if (mine !== turn) return;
   changing = false;
   $("curtain").classList.remove("on");
-  if (!song.fixed) showCard();
+  if (!song.fixed && !song.whole) showCard();
 }
 // Una canción que no carga se saltea; si fallan varias seguidas, es la conexión.
 function skipBroken() {
@@ -272,12 +272,13 @@ function showClip(song) {
   decks.forEach(d => d.el.classList.toggle("on", d.el === clip));
   tv.classList.toggle("clip", !!clip);
   tv.classList.toggle("silk", !!song.spectrum);
+  tv.classList.toggle("whole", !!song.whole); // se ve entero y con su propio título; la letra la pone el canal
   tv.classList.toggle("fixed", !!song.fixed); // título y letra ya vienen dibujados en el video
   measure();
 }
 function drawClip() {
   const c = $("bars"), w = c.width, h = c.height, x0 = box[0] * w, step = box[2] * w / BARS, y0 = box[1] * h, tall = box[3] * h;
-  if ((now().fixed || tv.clientWidth / tv.clientHeight <= 1.25) && clip.readyState > 1) glow.drawImage(clip, 0, 0, 32, 18); // luz del video alrededor
+  if ((now().fixed || now().whole || tv.clientWidth / tv.clientHeight <= 1.25) && clip.readyState > 1) glow.drawImage(clip, 0, 0, 32, 18); // luz del video alrededor
   flat.clearRect(0, 0, w, h);
   if (now().spectrum) return drawSilk(now().spectrum, w, h);
   const paint = flat.createLinearGradient(0, y0, 0, y0 - tall);

@@ -156,7 +156,7 @@
 {"title": "Третий этаж", "disc": 7, "seconds": 185, "src": "https://luisfader.github.io/luisfadermusica/audio/volny-pautina-razocharovaniya/11-tretij-etazh.mp3", "scene": "verdegrado", "subs": "volny-11-tretij-etazh.json", "gain": 1.035, "out": 185.18},
 {"title": "Ваниль и железо", "disc": 7, "seconds": 188, "src": "https://luisfader.github.io/luisfadermusica/audio/volny-labirint-zabveniya/01-vanil-i-zhelezo.mp3", "scene": "lagrimas", "subs": "volny-01-vanil-i-zhelezo.json", "gain": 0.989, "out": 187.8},
 {"title": "Меня", "disc": 7, "seconds": 179, "src": "https://luisfader.github.io/luisfadermusica/audio/volny-novye-pesni/menya.mp3", "scene": "lago", "subs": "volny-menya.json", "gain": 0.841, "out": 177.45, "in": 2.71},
-{"title": "Ciao, amore", "disc": 8, "seconds": 255, "src": "https://luisfader.github.io/ondedamore/audio/01-ciao-amore.mp3", "scene": "cafe", "gain": 1.072, "out": 254.34},
+{"title": "Ciao, amore", "disc": 8, "seconds": 255, "src": "https://luisfader.github.io/ondedamore/audio/01-ciao-amore.mp3", "scene": "cafe", "gain": 1.072, "out": 255.6, "subs": "onde-01-ciao-amore.json"},
 {"title": "Cade la pioggia", "disc": 8, "seconds": 208, "src": "https://luisfader.github.io/ondedamore/audio/02-cade-la-pioggia.mp3", "scene": "paraguas", "gain": 1.023, "out": 207.76},
 {"title": "Il tocco della verità", "disc": 8, "seconds": 187, "src": "https://luisfader.github.io/ondedamore/audio/03-il-tocco-della-verita.mp3", "scene": "invernadero", "gain": 0.794, "out": 187.2, "in": 0.73},
 {"title": "Verdegrado", "disc": 8, "seconds": 218, "src": "https://luisfader.github.io/ondedamore/audio/04-verdegrado.mp3", "scene": "verdegrado", "gain": 0.759, "out": 217.21},

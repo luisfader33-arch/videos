@@ -2,5 +2,6 @@
 {"src": "https://luisfader.github.io/luisfadermusica/audio/mascheradivenezia/19-indovina-il-mio-nome.mp3", "video": "clips/indovina-il-mio-nome.mp4", "subs": "clip-indovina-il-mio-nome.json", "seconds": 154, "gain": 0.861, "out": 154.08},
 {"src": "https://robertfader4-pixel.github.io/radiofader-musica/audio/music/it/i-tuoi-occhi.mp3", "video": "clips/i-tuoi-occhi.mp4", "fixed": true, "spectrum": ["#4a68b8", "#5aa6e6", "#cfe8ff"], "subs": null, "seconds": 192, "gain": 1, "out": 191.5},
 {"src": "https://luisfader.github.io/luisfadermusica/audio/mascheradivenezia/22-dell-amore-parliamo-dopo.mp3", "video": "clips/dell-amore-parliamo-dopo.mp4", "subs": "clip-dell-amore-parliamo-dopo.json", "seconds": 168, "gain": 0.912, "out": 167.2},
-{"title": "Mujer intrigadora", "album": {"title": "Antitango", "lang": "es", "author": "Luis Fader"}, "video": "clips/mujer-intrigadora.mp4", "fixed": true, "scene": "terraza", "seconds": 243, "gain": 0.733, "in": 0.5, "out": 243.5}
+{"title": "Mujer intrigadora", "album": {"title": "Antitango", "lang": "es", "author": "Luis Fader"}, "video": "clips/mujer-intrigadora.mp4", "fixed": true, "scene": "terraza", "seconds": 243, "gain": 0.733, "in": 0.5, "out": 243.5},
+{"title": "Amore d'inverno", "album": {"title": "Итальянское настроение", "lang": "it", "author": "Luis Fader"}, "video": "clips/amore-d-inverno.mp4", "whole": true, "subs": "clip-amore-d-inverno.json", "scene": "pista", "seconds": 186, "gain": 0.871, "out": 184}
 ]
