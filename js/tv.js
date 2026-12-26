@@ -273,6 +273,7 @@ function showClip(song) {
   tv.classList.toggle("clip", !!clip);
   tv.classList.toggle("silk", !!song.spectrum && !song.side);
   tv.classList.toggle("side", !!song.side);
+  tv.classList.toggle("low", !!song.low);
   tv.classList.toggle("whole", !!song.whole); // se ve entero y con su propio título; la letra la pone el canal
   tv.classList.toggle("fixed", !!song.fixed); // título y letra ya vienen dibujados en el video
   measure();
@@ -282,7 +283,7 @@ function drawClip() {
   if ((now().fixed || now().whole || tv.clientWidth / tv.clientHeight <= 1.25) && clip.readyState > 1) glow.drawImage(clip, 0, 0, 32, 18); // luz del video alrededor
   flat.clearRect(0, 0, w, h);
   if (now().side) return drawThreads(now(), w, h);
-  if (now().spectrum) return drawSilk(now().spectrum, w, h);
+  if (now().spectrum) return drawSilk(now().spectrum, w, h, now().low);
   const paint = flat.createLinearGradient(0, y0, 0, y0 - tall);
   paint.addColorStop(0, "#ffcc73"); paint.addColorStop(1, "#ff8cbf");
   flat.fillStyle = paint; flat.globalAlpha = .9;
@@ -298,9 +299,9 @@ const SILK = [ // [primera barra, última, ondas a lo ancho, velocidad, alto, gr
   [8, 15, 2.6, 1, 1, 1.3, .8], [4, 10, 2.1, -.8, 1, 1.5, .9], [0, 6, 1.6, .65, 1, 2, 1]];
 const swell = SILK.map(() => 0);
 let silkTime = 0;
-function drawSilk([deep, iris, light], w, h) {
+function drawSilk([deep, iris, light], w, h, below) {
   const top = h * .35 - w * 9 / 32, tall = w / h <= 1.25; // en pantallas paradas va en el aire que queda sobre el video
-  const y = tall && top > h * .1 ? top - h * .08 : h * .1, amp = h * .085, mid = w / 2, half = w * .36;
+  const y = below ? h * (tall ? .76 : .86) : tall && top > h * .1 ? top - h * .08 : h * .1, amp = h * (below ? .1 : .085), mid = w / 2, half = w * (below ? .47 : .36);
   const t = performance.now() / 1000, dt = Math.min(.1, t - silkTime); silkTime = t;
   const across = flat.createLinearGradient(mid - half, 0, mid + half, 0);
   for (const [at, color] of [[0, deep + "00"], [.14, deep], [.34, iris], [.5, light], [.66, iris], [.86, deep], [1, deep + "00"]]) across.addColorStop(at, color);
@@ -317,8 +318,8 @@ function drawSilk([deep, iris, light], w, h) {
       const v = Math.sin(x * waves * Math.PI + phase) * .78 + Math.sin(x * waves * 1.7 * Math.PI - phase * .6) * .22;
       flat.lineTo(mid + x * half, y + v * open * size);
     }
-    const line = Math.max(1, h * .00125 * thick);
-    flat.globalAlpha = alpha * .13; flat.lineWidth = line * 6; flat.stroke(); // halo
+    const line = Math.max(1, h * (below && !tall ? .0019 : .00125) * thick);
+    flat.globalAlpha = alpha * (below ? .2 : .13); flat.lineWidth = line * 6; flat.stroke(); // halo
     flat.globalAlpha = alpha; flat.lineWidth = line; flat.stroke();
   });
 }
