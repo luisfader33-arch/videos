@@ -155,7 +155,7 @@ async function change(to, { soft = false } = {}) {
   if (mine !== turn) return;
   changing = false;
   $("curtain").classList.remove("on");
-  if (!song.fixed && !song.whole) showCard();
+  if (!song.fixed && !song.whole && !song.titled) showCard();
 }
 // Una canción que no carga se saltea; si fallan varias seguidas, es la conexión.
 function skipBroken() {
