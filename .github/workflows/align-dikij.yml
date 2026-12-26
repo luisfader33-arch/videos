@@ -24,7 +24,7 @@ jobs:
     name: Transcribe ${{ matrix.track }}
     steps:
       - name: Install local multilingual recognition
-        run: python3 -m pip install --disable-pip-version-check faster-whisper==1.1.1
+        run: python3 -m pip install --disable-pip-version-check faster-whisper==1.1.1 imageio-ffmpeg==0.6.0
       - name: Analyze user-provided track
         env:
           TRACK: ${{ matrix.track }}
@@ -34,7 +34,8 @@ jobs:
           python3 - <<'PY'
           import json, os, subprocess
           import numpy as np
-          audio = np.frombuffer(subprocess.check_output(['ffmpeg', '-v', 'error', '-i', '/tmp/source.mp3', '-f', 'f32le', '-ar', '16000', '-ac', '1', 'pipe:1']), dtype=np.float32).copy()
+          import imageio_ffmpeg
+          audio = np.frombuffer(subprocess.check_output([imageio_ffmpeg.get_ffmpeg_exe(), '-v', 'error', '-i', '/tmp/source.mp3', '-f', 'f32le', '-ar', '16000', '-ac', '1', 'pipe:1']), dtype=np.float32).copy()
           from faster_whisper import WhisperModel
           model = WhisperModel("medium", device="cpu", compute_type="int8", cpu_threads=4)
           segments, info = model.transcribe(audio, language="sr", beam_size=5, word_timestamps=True, condition_on_previous_text=False, vad_filter=False)
