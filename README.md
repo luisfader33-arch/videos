@@ -1,6 +1,6 @@
 # Fader TV Spectrum
 
-Un canal que pasa solo videos musicales con audiospectrum, sin parar: 156 canciones de 11 discos, con su fondo en movimiento y 102 con subtítulos.
+Un canal que pasa solo videos musicales con audiospectrum, sin parar: 165 canciones de 12 discos, con su fondo en movimiento y 111 con subtítulos.
 
 Es una página aparte de [Fader TV](https://luisfader31.github.io/fadertv/). Los fondos y los subtítulos están copiados acá; la música se reproduce desde donde ya está publicada, así que esas páginas tienen que seguir en línea.
 
@@ -20,3 +20,5 @@ Teclado: espacio pausa, N siguiente, P anterior, S subtítulos, M silencio, F pa
 El espectro de cada disco puede llevar sus propios colores: `tones` en `data/fondos.json` (abajo, arriba y fader). «Maschera di Venezia» usa los tonos claros del vestido de Natalia, también en sus videoclips. Antes, «Dell'amore parliamo dopo» tenía las hebras rosas (`"spectrum": ["#c2246f", "#ff6fb1", "#ffdcee"]`) y «I tuoi occhi» el celeste de los ojos (`["#4a68b8", "#5aa6e6", "#cfe8ff"]`).
 
 «Дикий час» incluye sus ocho temas desde `luisfader/luisfadermusica`; cuatro escenas panorámicas propias de Luis y Natasha acompañan las canciones, con movimiento de cámara y espectro en vivo.
+
+«La città triste · Грустный город» incluye los siete temas de Momento musicale y dos de la radio asociados a la novela. Nueve fondos nuevos de Franco y Chiara, con letras en italiano ajustadas a los tiempos de las voces. Las siete del disco usan los textos originales; las dos de radio se transcribieron automáticamente y pueden requerir corrección de palabras o pasajes.
