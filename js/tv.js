@@ -271,7 +271,8 @@ function showClip(song) {
   clip = song.video ? deck().el : null;
   decks.forEach(d => d.el.classList.toggle("on", d.el === clip));
   tv.classList.toggle("clip", !!clip);
-  tv.classList.toggle("silk", !!song.spectrum);
+  tv.classList.toggle("silk", !!song.spectrum && !song.side);
+  tv.classList.toggle("side", !!song.side);
   tv.classList.toggle("whole", !!song.whole); // se ve entero y con su propio título; la letra la pone el canal
   tv.classList.toggle("fixed", !!song.fixed); // título y letra ya vienen dibujados en el video
   measure();
@@ -280,6 +281,7 @@ function drawClip() {
   const c = $("bars"), w = c.width, h = c.height, x0 = box[0] * w, step = box[2] * w / BARS, y0 = box[1] * h, tall = box[3] * h;
   if ((now().fixed || now().whole || tv.clientWidth / tv.clientHeight <= 1.25) && clip.readyState > 1) glow.drawImage(clip, 0, 0, 32, 18); // luz del video alrededor
   flat.clearRect(0, 0, w, h);
+  if (now().side) return drawThreads(now(), w, h);
   if (now().spectrum) return drawSilk(now().spectrum, w, h);
   const paint = flat.createLinearGradient(0, y0, 0, y0 - tall);
   paint.addColorStop(0, "#ffcc73"); paint.addColorStop(1, "#ff8cbf");
@@ -319,6 +321,58 @@ function drawSilk([deep, iris, light], w, h) {
     flat.globalAlpha = alpha * .13; flat.lineWidth = line * 6; flat.stroke(); // halo
     flat.globalAlpha = alpha; flat.lineWidth = line; flat.stroke();
   });
+}
+// Espectro de hebras: líneas verticales a la izquierda. Nacen juntas abajo, se abren al subir y arriba se
+// deshacen en motas que se van volando. `hush` [desde, hasta]: en esos segundos se apaga, para no tapar un texto del video.
+const THREADS = [ // [primera barra, última, ondas a lo alto, velocidad, ancho, grosor, opacidad]
+  [30, 44, 4.6, 1.9, .7, .8, .5], [20, 32, 3.7, -1.5, .8, .9, .6], [13, 22, 3, 1.2, .9, 1, .7],
+  [8, 15, 2.4, -1, 1, 1.2, .8], [4, 10, 1.9, .8, 1, 1.4, .9], [0, 6, 1.4, -.65, 1, 1.8, 1]];
+const pull = THREADS.map(() => 0), motes = [];
+let threadTime = 0, veil = 1, due = 0;
+function drawThreads({ spectrum: [deep, rose, light], hush }, w, h) {
+  const upright = w / h <= 1.25, low = h * (upright ? .69 : .93), high = h * (upright ? .07 : .06), mid = w * (upright ? .13 : .085), amp = w * (upright ? .1 : .064);
+  const dt = Math.max(0, Math.min(.1, clock - threadTime)); threadTime = clock;
+  const at = deck().el.currentTime, quiet = hush && at > hush[0] && at < hush[1];
+  veil += ((quiet ? 0 : 1) - veil) * Math.min(1, dt * 2.5);
+  const up = flat.createLinearGradient(0, low, 0, high);
+  for (const [at, color] of [[0, deep + "00"], [.1, deep], [.32, rose], [.55, light], [.76, rose + "e0"], [.91, rose + "58"], [1, rose + "00"]]) up.addColorStop(at, color);
+  flat.strokeStyle = up; flat.lineCap = flat.lineJoin = "round";
+  const place = (n, hair, u) => { // dónde está cada hebra a la altura u (0 abajo, 1 arriba)
+    const [, , waves, speed, wide] = THREADS[n], phase = clock * speed + n * 1.3, size = amp * wide * (.16 + pull[n]);
+    const wave = Math.sin(u * waves * Math.PI * 2 - phase) * .78 + Math.sin(u * waves * 3.4 * Math.PI + phase * .6) * .22;
+    const loose = Math.max(0, u - .38 - .08 * Math.sin(clock * .5 + n)) ** 1.6; // cuánto se desarmó ya
+    return mid + wave * Math.sin(Math.min(1, u * 1.5) * Math.PI / 2) ** 1.6 * size + loose * amp * (hair * 1.5 + Math.sin(u * 7 + clock * .7 + n * 2 + hair) * .9);
+  };
+  let force = 0;
+  THREADS.forEach(([from, to, , , , thick, alpha], n) => {
+    let level = 0;
+    for (let k = from; k <= to; k++) level += bars[k];
+    level = Math.min(1.1, (level / (to - from + 1) * 1.8) ** 1.5);
+    pull[n] += (level - pull[n]) * Math.min(1, dt * (level > pull[n] ? 11 : 3.2));
+    force += pull[n] / THREADS.length;
+    const line = Math.max(1, h * .0019 * thick * (upright ? .5 : 1));
+    for (const hair of [0, -1, 1]) {
+      flat.beginPath();
+      for (let i = hair ? 28 : 0; i <= 90; i++) flat.lineTo(place(n, hair, i / 90), low + (high - low) * i / 90);
+      if (!hair) { flat.globalAlpha = alpha * .2 * veil; flat.lineWidth = line * 6; flat.stroke(); } // halo
+      flat.globalAlpha = alpha * (hair ? .5 : 1) * veil; flat.lineWidth = hair ? Math.max(.8, line * .55) : line; flat.stroke();
+    }
+  });
+  // Las motas se sueltan de las puntas: más cuando la música crece.
+  due = Math.min(6, due + dt * (5 + force * 55));
+  for (; due >= 1; due--) {
+    const u = .5 + Math.random() * .45, n = Math.floor(Math.random() * THREADS.length);
+    if (motes.length < 130 && !quiet) motes.push({ x: place(n, Math.floor(Math.random() * 3) - 1, u) / w, y: (low + (high - low) * u) / h, r: .6 + Math.random() ** 2 * 1.7, age: 0, life: 1.8 + Math.random() * 2.4, sway: Math.random() * 6.3, pale: Math.random() < .45 });
+  }
+  for (let i = motes.length; i--;) {
+    const m = motes[i]; m.age += dt;
+    if (m.age > m.life) { motes.splice(i, 1); continue; }
+    m.x += dt * ((upright ? .022 : .011) + Math.sin(m.age * 1.7 + m.sway) * .009); m.y -= dt * .022;
+    const q = m.age / m.life, a = Math.min(1, q * 6) * (1 - q) * veil, r = m.r * h * .0023 * (upright ? .65 : 1);
+    flat.fillStyle = m.pale ? light : rose;
+    flat.globalAlpha = a * .2; flat.beginPath(); flat.arc(m.x * w, m.y * h, r * 2.8, 0, 6.3); flat.fill();
+    flat.globalAlpha = a * .95; flat.beginPath(); flat.arc(m.x * w, m.y * h, r, 0, 6.3); flat.fill();
+  }
 }
 function setScene(name) {
   sceneName = name; seed = (list[at] * .618) % 1;
