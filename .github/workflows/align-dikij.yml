@@ -1,0 +1,45 @@
+name: Align Dikij Chas lyrics (one-time)
+on:
+  push:
+    branches:
+      - sync-dikij-lyrics
+permissions:
+  contents: read
+jobs:
+  transcribe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        track:
+          - 01-moja-tajna
+          - 02-ljubav-i-bol
+          - 03-divlji-chas
+          - 04-hladnoca-na-planini
+          - 05-ti-si-moj-vetar
+          - 06-kad-me-pogledas
+          - 07-kralica
+          - 08-sudbina-moja
+    name: Transcribe ${{ matrix.track }}
+    steps:
+      - name: Install local multilingual recognition
+        run: python3 -m pip install --disable-pip-version-check faster-whisper==1.1.1
+      - name: Analyze user-provided track
+        env:
+          TRACK: ${{ matrix.track }}
+        run: |
+          set -e
+          curl --fail --silent --show-error --location "https://raw.githubusercontent.com/luisfader/luisfadermusica/main/audio/dikij-chas/${TRACK}.mp3" -o /tmp/source.mp3
+          python3 - <<'PY'
+          import json, os
+          from faster_whisper import WhisperModel
+          model = WhisperModel("medium", device="cpu", compute_type="int8", cpu_threads=4)
+          segments, info = model.transcribe("/tmp/source.mp3", language="sr", beam_size=5, word_timestamps=True, condition_on_previous_text=False, vad_filter=False)
+          words = []
+          for seg in segments:
+              for w in seg.words or []:
+                  if w.start is not None and w.end is not None:
+                      words.append([round(w.start, 2), round(w.end, 2), w.word.strip(), round(w.probability, 3)])
+          print("ALIGN_RESULT:" + json.dumps({"track": os.environ["TRACK"], "duration": info.duration, "words": words}, ensure_ascii=False))
+          PY
