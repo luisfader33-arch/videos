@@ -1,25 +1,29 @@
-{"tones": {"Maschera di Venezia": ["#93a0f7", "#c3cbff", "#f6f4ff"]},
+{"tones": {"Maschera di Venezia": ["#93a0f7", "#c3cbff", "#f6f4ff"], "Дикий час": ["#79283d", "#e77d55", "#ffdfbb"]},
 "scenes": {
-"cafe": {"image": "cafe.webp", "mask": "cafe-mascara.webp", "effect": "dust", "dust": 170, "light": [[0, [1, 1, 1], 1], [0.3, [1.04, 1, 0.95], 1.08], [0.6, [0.94, 0.88, 0.88], 1.14], [0.8, [0.88, 0.85, 0.93], 1.1], [1, [1, 0.98, 0.98], 1]], "focus": [0.27, 0.72]},
-"paraguas": {"image": "paraguas.webp", "mask": "paraguas-mascara.webp", "effect": "rain", "horizon": 0.5, "drops": 150, "calm": true, "light": [[0, [1.1, 1.06, 1.06], 1], [0.35, [0.95, 0.94, 1.04], 1.12], [0.65, [0.9, 0.94, 1.12], 1.15], [1, [1.15, 1.07, 1.05], 1]], "focus": [0.45, 0.75]},
-"acantilado": {"image": "acantilado.webp", "mask": "acantilado-mascara.webp", "effect": "clouds", "horizon": 0.287, "leaves": 14, "light": [[0, [1.02, 1, 1], 1], [0.3, [1.02, 0.94, 0.92], 1.08], [0.6, [0.86, 0.78, 0.92], 1.12], [0.8, [0.8, 0.77, 0.98], 1.1], [1, [1.03, 0.98, 0.98], 1]], "focus": [0.25, 0.75]},
-"puente": {"image": "puente.webp", "mask": "puente-mascara.webp", "effect": "water", "horizon": 0.58, "leaves": 26, "light": [[0, [1, 1, 1], 1], [0.3, [1.03, 0.99, 0.95], 1.05], [0.6, [1.02, 0.92, 0.86], 1.1], [0.85, [0.9, 0.84, 0.93], 1.08], [1, [1, 0.98, 0.98], 1]], "focus": [0.2, 0.78]},
-"abrazo": {"image": "abrazo.webp", "card": "left", "mask": "abrazo-mascara.webp", "effect": "clouds", "horizon": 0.47, "leaves": 10, "light": [[0, [1.02, 1, 1], 1], [0.3, [1.02, 0.94, 0.92], 1.08], [0.6, [0.86, 0.78, 0.92], 1.12], [0.8, [0.8, 0.77, 0.98], 1.1], [1, [1.03, 0.98, 0.98], 1]], "focus": [0.4, 0.7]},
-"lagrimas": {"image": "lagrimas.webp", "mask": "lagrimas-mascara.webp", "effect": "window", "drops": 200, "light": [[0, [1, 1, 1], 1], [0.3, [1.04, 1, 0.95], 1.08], [0.6, [0.94, 0.88, 0.88], 1.14], [0.8, [0.88, 0.85, 0.93], 1.1], [1, [1, 0.98, 0.98], 1]], "focus": [0.36, 0.68]},
-"balcon": {"image": "balcon.webp", "mask": "balcon-mascara.webp", "effect": "water", "horizon": 0.385, "leaves": 14, "light": [[0, [1.1, 1.06, 1.06], 1], [0.35, [0.95, 0.94, 1.04], 1.12], [0.65, [0.9, 0.94, 1.12], 1.15], [1, [1.15, 1.07, 1.05], 1]], "focus": [0.3, 0.72]},
-"invernadero": {"image": "invernadero.webp", "card": "left", "mask": "invernadero-mascara.webp", "effect": "window", "drops": 170, "light": [[0, [1, 1, 1], 1], [0.3, [1.03, 0.99, 0.95], 1.05], [0.6, [1.02, 0.92, 0.86], 1.1], [0.85, [0.9, 0.84, 0.93], 1.08], [1, [1, 0.98, 0.98], 1]], "focus": [0.6, 0.4]},
-"bufanda": {"image": "bufanda.webp", "mask": "bufanda-mascara.webp", "effect": "clouds", "horizon": 0.35, "leaves": 46, "light": [[0, [1.02, 1, 1], 1], [0.3, [1.02, 0.94, 0.92], 1.08], [0.6, [0.86, 0.78, 0.92], 1.12], [0.8, [0.8, 0.77, 0.98], 1.1], [1, [1.03, 0.98, 0.98], 1]], "focus": [0.33, 0.75]},
-"pergola": {"image": "pergola.webp", "mask": "pergola-mascara.webp", "effect": "water", "horizon": 0.34, "leaves": 14, "light": [[0, [1.1, 1.06, 1.06], 1], [0.35, [0.95, 0.94, 1.04], 1.12], [0.65, [0.9, 0.94, 1.12], 1.15], [1, [1.15, 1.07, 1.05], 1]], "focus": [0.42, 0.72]},
-"verdegrado": {"image": "verdegrado.webp", "card": "left", "mask": "verdegrado-mascara.webp", "effect": "clouds", "horizon": 0.32, "leaves": 20, "light": [[0, [1.02, 1, 1], 1], [0.3, [1.02, 0.94, 0.92], 1.08], [0.6, [0.86, 0.78, 0.92], 1.12], [0.8, [0.8, 0.77, 0.98], 1.1], [1, [1.03, 0.98, 0.98], 1]], "focus": [0.68, 0.35]},
-"secreto": {"image": "secreto.webp", "mask": "secreto-mascara.webp", "effect": "dust", "dust": 220, "light": [[0, [1, 1, 1], 1], [0.3, [1.03, 0.99, 0.95], 1.05], [0.6, [1.02, 0.92, 0.86], 1.1], [0.85, [0.9, 0.84, 0.93], 1.08], [1, [1, 0.98, 0.98], 1]], "focus": [0.4, 0.72]},
-"fortaleza": {"image": "fortaleza.webp", "mask": "fortaleza-mascara.webp", "effect": "clouds", "horizon": 0.33, "leaves": 14, "light": [[0, [1.1, 1.06, 1.06], 1], [0.35, [0.95, 0.94, 1.04], 1.12], [0.65, [0.9, 0.94, 1.12], 1.15], [1, [1.15, 1.07, 1.05], 1]], "focus": [0.32, 0.75]},
-"baile": {"image": "baile.webp", "mask": "baile-mascara.webp", "effect": "clouds", "horizon": 0.55, "leaves": 26, "light": [[0, [1.1, 1.06, 1.06], 1], [0.35, [0.95, 0.94, 1.04], 1.12], [0.65, [0.9, 0.94, 1.12], 1.15], [1, [1.15, 1.07, 1.05], 1]], "focus": [0.42, 0.7]},
-"dibujo": {"image": "dibujo.webp", "mask": "dibujo-mascara.webp", "effect": "dust", "dust": 200, "light": [[0, [1, 1, 1], 1], [0.3, [1.04, 1, 0.95], 1.08], [0.6, [0.94, 0.88, 0.88], 1.14], [0.8, [0.88, 0.85, 0.93], 1.1], [1, [1, 0.98, 0.98], 1]], "focus": [0.36, 0.7]},
-"rio": {"image": "rio.webp", "mask": "rio-mascara.webp", "effect": "clouds", "horizon": 0.485, "leaves": 22, "light": [[0, [1.02, 1, 1], 1], [0.3, [1.02, 0.94, 0.92], 1.08], [0.6, [0.86, 0.78, 0.92], 1.12], [0.8, [0.8, 0.77, 0.98], 1.1], [1, [1.03, 0.98, 0.98], 1]], "focus": [0.2, 0.78]},
-"estacion": {"image": "estacion.webp", "mask": "estacion-mascara.webp", "effect": "clouds", "horizon": 0.415, "leaves": 18, "light": [[0, [1.02, 1, 1], 1], [0.3, [1.02, 0.94, 0.92], 1.08], [0.6, [0.86, 0.78, 0.92], 1.12], [0.8, [0.8, 0.77, 0.98], 1.1], [1, [1.03, 0.98, 0.98], 1]], "focus": [0.32, 0.75]},
-"gris": {"image": "gris.webp", "mask": "gris-mascara.webp", "effect": "clouds", "horizon": 0.61, "leaves": 22, "light": [[0, [0.94, 0.96, 1.03], 0.95], [0.35, [0.92, 0.93, 1.02], 1], [0.65, [1.02, 0.98, 0.95], 1.1], [1, [1.12, 1.04, 0.96], 1.15]], "focus": [0.35, 0.62]},
-"mural": {"image": "mural.webp", "mask": "mural-mascara.webp", "effect": "rain", "horizon": 0.6, "drops": 130, "calm": true, "light": [[0, [1.1, 1.06, 1.06], 1], [0.35, [0.95, 0.94, 1.04], 1.12], [0.65, [0.9, 0.94, 1.12], 1.15], [1, [1.15, 1.07, 1.05], 1]], "focus": [0.25, 0.68]},
-"cuatromanos": {"image": "cuatromanos.webp", "mask": "cuatromanos-mascara.webp", "effect": "dust", "dust": 110, "light": [[0, [1, 1, 1], 1], [0.3, [1.04, 1, 0.95], 1.08], [0.6, [0.94, 0.88, 0.88], 1.14], [0.8, [0.88, 0.85, 0.93], 1.1], [1, [1, 0.98, 0.98], 1]], "focus": [0.36, 0.7]}
+"cafe": {"image": "cafe.webp", "mask": "cafe-mascara.webp", "effect": "dust", "dust": 170, "light": [[0,[1,1,1],1],[0.3,[1.04,1,0.95],1.08],[0.6,[0.94,0.88,0.88],1.14],[0.8,[0.88,0.85,0.93],1.1],[1,[1,0.98,0.98],1]], "focus": [0.27,0.72]},
+"paraguas": {"image": "paraguas.webp", "mask": "paraguas-mascara.webp", "effect": "rain", "horizon": 0.5, "drops": 150, "calm": true, "light": [[0,[1.1,1.06,1.06],1],[0.35,[0.95,0.94,1.04],1.12],[0.65,[0.9,0.94,1.12],1.15],[1,[1.15,1.07,1.05],1]], "focus": [0.45,0.75]},
+"acantilado": {"image": "acantilado.webp", "mask": "acantilado-mascara.webp", "effect": "clouds", "horizon": 0.287, "leaves": 14, "light": [[0,[1.02,1,1],1],[0.3,[1.02,0.94,0.92],1.08],[0.6,[0.86,0.78,0.92],1.12],[0.8,[0.8,0.77,0.98],1.1],[1,[1.03,0.98,0.98],1]], "focus": [0.25,0.75]},
+"puente": {"image": "puente.webp", "mask": "puente-mascara.webp", "effect": "water", "horizon": 0.58, "leaves": 26, "light": [[0,[1,1,1],1],[0.3,[1.03,0.99,0.95],1.05],[0.6,[1.02,0.92,0.86],1.1],[0.85,[0.9,0.84,0.93],1.08],[1,[1,0.98,0.98],1]], "focus": [0.2,0.78]},
+"abrazo": {"image": "abrazo.webp", "card": "left", "mask": "abrazo-mascara.webp", "effect": "clouds", "horizon": 0.47, "leaves": 10, "light": [[0,[1.02,1,1],1],[0.3,[1.02,0.94,0.92],1.08],[0.6,[0.86,0.78,0.92],1.12],[0.8,[0.8,0.77,0.98],1.1],[1,[1.03,0.98,0.98],1]], "focus": [0.4,0.7]},
+"lagrimas": {"image": "lagrimas.webp", "mask": "lagrimas-mascara.webp", "effect": "window", "drops": 200, "light": [[0,[1,1,1],1],[0.3,[1.04,1,0.95],1.08],[0.6,[0.94,0.88,0.88],1.14],[0.8,[0.88,0.85,0.93],1.1],[1,[1,0.98,0.98],1]], "focus": [0.36,0.68]},
+"balcon": {"image": "balcon.webp", "mask": "balcon-mascara.webp", "effect": "water", "horizon": 0.385, "leaves": 14, "light": [[0,[1.1,1.06,1.06],1],[0.35,[0.95,0.94,1.04],1.12],[0.65,[0.9,0.94,1.12],1.15],[1,[1.15,1.07,1.05],1]], "focus": [0.3,0.72]},
+"invernadero": {"image": "invernadero.webp", "card": "left", "mask": "invernadero-mascara.webp", "effect": "window", "drops": 170, "light": [[0,[1,1,1],1],[0.3,[1.03,0.99,0.95],1.05],[0.6,[1.02,0.92,0.86],1.1],[0.85,[0.9,0.84,0.93],1.08],[1,[1,0.98,0.98],1]], "focus": [0.6,0.4]},
+"bufanda": {"image": "bufanda.webp", "mask": "bufanda-mascara.webp", "effect": "clouds", "horizon": 0.35, "leaves": 46, "light": [[0,[1.02,1,1],1],[0.3,[1.02,0.94,0.92],1.08],[0.6,[0.86,0.78,0.92],1.12],[0.8,[0.8,0.77,0.98],1.1],[1,[1.03,0.98,0.98],1]], "focus": [0.33,0.75]},
+"pergola": {"image": "pergola.webp", "mask": "pergola-mascara.webp", "effect": "water", "horizon": 0.34, "leaves": 14, "light": [[0,[1.1,1.06,1.06],1],[0.35,[0.95,0.94,1.04],1.12],[0.65,[0.9,0.94,1.12],1.15],[1,[1.15,1.07,1.05],1]], "focus": [0.42,0.72]},
+"verdegrado": {"image": "verdegrado.webp", "card": "left", "mask": "verdegrado-mascara.webp", "effect": "clouds", "horizon": 0.32, "leaves": 20, "light": [[0,[1.02,1,1],1],[0.3,[1.02,0.94,0.92],1.08],[0.6,[0.86,0.78,0.92],1.12],[0.8,[0.8,0.77,0.98],1.1],[1,[1.03,0.98,0.98],1]], "focus": [0.68,0.35]},
+"secreto": {"image": "secreto.webp", "mask": "secreto-mascara.webp", "effect": "dust", "dust": 220, "light": [[0,[1,1,1],1],[0.3,[1.03,0.99,0.95],1.05],[0.6,[1.02,0.92,0.86],1.1],[0.85,[0.9,0.84,0.93],1.08],[1,[1,0.98,0.98],1]], "focus": [0.4,0.72]},
+"fortaleza": {"image": "fortaleza.webp", "mask": "fortaleza-mascara.webp", "effect": "clouds", "horizon": 0.33, "leaves": 14, "light": [[0,[1.1,1.06,1.06],1],[0.35,[0.95,0.94,1.04],1.12],[0.65,[0.9,0.94,1.12],1.15],[1,[1.15,1.07,1.05],1]], "focus": [0.32,0.75]},
+"baile": {"image": "baile.webp", "mask": "baile-mascara.webp", "effect": "clouds", "horizon": 0.55, "leaves": 26, "light": [[0,[1.1,1.06,1.06],1],[0.35,[0.95,0.94,1.04],1.12],[0.65,[0.9,0.94,1.12],1.15],[1,[1.15,1.07,1.05],1]], "focus": [0.42,0.7]},
+"dibujo": {"image": "dibujo.webp", "mask": "dibujo-mascara.webp", "effect": "dust", "dust": 200, "light": [[0,[1,1,1],1],[0.3,[1.04,1,0.95],1.08],[0.6,[0.94,0.88,0.88],1.14],[0.8,[0.88,0.85,0.93],1.1],[1,[1,0.98,0.98],1]], "focus": [0.36,0.7]},
+"rio": {"image": "rio.webp", "mask": "rio-mascara.webp", "effect": "clouds", "horizon": 0.485, "leaves": 22, "light": [[0,[1.02,1,1],1],[0.3,[1.02,0.94,0.92],1.08],[0.6,[0.86,0.78,0.92],1.12],[0.8,[0.8,0.77,0.98],1.1],[1,[1.03,0.98,0.98],1]], "focus": [0.2,0.78]},
+"estacion": {"image": "estacion.webp", "mask": "estacion-mascara.webp", "effect": "clouds", "horizon": 0.415, "leaves": 18, "light": [[0,[1.02,1,1],1],[0.3,[1.02,0.94,0.92],1.08],[0.6,[0.86,0.78,0.92],1.12],[0.8,[0.8,0.77,0.98],1.1],[1,[1.03,0.98,0.98],1]], "focus": [0.32,0.75]},
+"gris": {"image": "gris.webp", "mask": "gris-mascara.webp", "effect": "clouds", "horizon": 0.61, "leaves": 22, "light": [[0,[0.94,0.96,1.03],0.95],[0.35,[0.92,0.93,1.02],1],[0.65,[1.02,0.98,0.95],1.1],[1,[1.12,1.04,0.96],1.15]], "focus": [0.35,0.62]},
+"mural": {"image": "mural.webp", "mask": "mural-mascara.webp", "effect": "rain", "horizon": 0.6, "drops": 130, "calm": true, "light": [[0,[1.1,1.06,1.06],1],[0.35,[0.95,0.94,1.04],1.12],[0.65,[0.9,0.94,1.12],1.15],[1,[1.15,1.07,1.05],1]], "focus": [0.25,0.68]},
+"cuatromanos": {"image": "cuatromanos.webp", "mask": "cuatromanos-mascara.webp", "effect": "dust", "dust": 110, "light": [[0,[1,1,1],1],[0.3,[1.04,1,0.95],1.08],[0.6,[0.94,0.88,0.88],1.14],[0.8,[0.88,0.85,0.93],1.1],[1,[1,0.98,0.98],1]], "focus": [0.36,0.7]},
+"dikij-velada": {"image": "dikij-velada.webp", "mask": "dikij-mascara.webp", "effect": "dust", "focus": [0.34,0.66], "dust": 26, "light": [[0,[1,1,1],1],[0.5,[1.02,0.96,0.93],1.09],[1,[1,1,1],1]]},
+"dikij-atardecer": {"image": "dikij-atardecer.webp", "mask": "dikij-mascara.webp", "effect": "dust", "focus": [0.3,0.7], "dust": 12, "light": [[0,[1,1,1],1],[0.5,[1.04,0.98,0.93],1.08],[1,[1,1,1],1]]},
+"dikij-anillos": {"image": "dikij-anillos.webp", "mask": "dikij-mascara.webp", "effect": "dust", "focus": [0.35,0.65], "dust": 38, "light": [[0,[1,1,1],1],[0.5,[0.97,0.94,1.04],1.1],[1,[1,1,1],1]]},
+"dikij-neon": {"image": "dikij-neon.webp", "mask": "dikij-mascara.webp", "effect": "dust", "focus": [0.33,0.67], "dust": 24, "light": [[0,[1,1,1],1],[0.5,[0.98,0.96,1.04],1.1],[1,[1,1,1],1]]}
 },
 "songs": {
 "https://luisfader.github.io/volny/audio/15-glubina-lyubvi.mp3": "abrazo",
@@ -124,4 +128,64 @@
 "https://luisfader.github.io/ondedamore/audio/18-la-pioggia.mp3": "lagrimas",
 "https://luisfader.github.io/ondedamore/audio/19-pioggia-segreta.mp3": "paraguas",
 "https://luisfader.github.io/ondedamore/audio/20-la-profondita-dell-amore.mp3": "abrazo"
-}}
+},
+"albums": [
+  {
+    "disc": {
+      "title": "Дикий час",
+      "lang": "sr",
+      "author": "Роберт Фадер"
+    },
+    "songs": [
+      {
+        "title": "Моја тајна",
+        "src": "https://luisfader.github.io/luisfadermusica/audio/dikij-chas/01-moja-tajna.mp3",
+        "seconds": 160,
+        "scene": "dikij-velada"
+      },
+      {
+        "title": "Љубав и бол",
+        "src": "https://luisfader.github.io/luisfadermusica/audio/dikij-chas/02-ljubav-i-bol.mp3",
+        "seconds": 162,
+        "scene": "dikij-atardecer"
+      },
+      {
+        "title": "Дивљи час",
+        "src": "https://luisfader.github.io/luisfadermusica/audio/dikij-chas/03-divlji-chas.mp3",
+        "seconds": 148,
+        "scene": "dikij-anillos"
+      },
+      {
+        "title": "Хладноћа на планини",
+        "src": "https://luisfader.github.io/luisfadermusica/audio/dikij-chas/04-hladnoca-na-planini.mp3",
+        "seconds": 202,
+        "scene": "dikij-neon"
+      },
+      {
+        "title": "Ти си мој ветар",
+        "src": "https://luisfader.github.io/luisfadermusica/audio/dikij-chas/05-ti-si-moj-vetar.mp3",
+        "seconds": 146,
+        "scene": "dikij-atardecer"
+      },
+      {
+        "title": "Kad me pogledaš",
+        "src": "https://luisfader.github.io/luisfadermusica/audio/dikij-chas/06-kad-me-pogledas.mp3",
+        "seconds": 196,
+        "scene": "dikij-velada"
+      },
+      {
+        "title": "Кралица",
+        "src": "https://luisfader.github.io/luisfadermusica/audio/dikij-chas/07-kralica.mp3",
+        "seconds": 162,
+        "scene": "dikij-neon"
+      },
+      {
+        "title": "Судбина моја",
+        "src": "https://luisfader.github.io/luisfadermusica/audio/dikij-chas/08-sudbina-moja.mp3",
+        "seconds": 204,
+        "scene": "dikij-anillos"
+      }
+    ]
+  }
+]
+}

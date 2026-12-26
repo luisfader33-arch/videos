@@ -70,6 +70,20 @@ for a in ALBUMS:
 # Fondos que están solo acá, y qué fondo va con cada canción según su clima y su letra: mandan sobre lo anterior.
 extra = load(os.path.join(HERE, "data", "fondos.json"))
 scenes |= extra["scenes"]
+# Discos incorporados directamente al Spectrum: sus audios siguen en la web musical.
+for album in extra.get("albums", []):
+    disc = next((i for i, d in enumerate(discs) if d["title"] == album["disc"]["title"]), None)
+    if disc is None:
+        disc = len(discs)
+        discs.append(album["disc"].copy())
+    known = {s["src"] for s in songs}
+    for track in album["songs"]:
+        if track["src"] in known:
+            continue
+        song = {**track, "disc": disc}
+        song |= {k: old[track["src"]][k] for k in ("gain", "out", "in") if k in old.get(track["src"], {})}
+        songs.append(song)
+        known.add(track["src"])
 for d in discs:
     if d["title"] in extra["tones"]: d["tones"] = extra["tones"][d["title"]]
 for song in songs: song["scene"] = extra["songs"].get(song["src"], song["scene"])

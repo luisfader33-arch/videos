@@ -1,13 +1,13 @@
 # Fader TV Spectrum
 
-Un canal que pasa solo videos musicales con audiospectrum, sin parar: 148 canciones de 10 discos, con su fondo en movimiento y 94 con subtítulos.
+Un canal que pasa solo videos musicales con audiospectrum, sin parar: 156 canciones de 11 discos, con su fondo en movimiento y 94 con subtítulos.
 
 Es una página aparte de [Fader TV](https://luisfader31.github.io/fadertv/). Los fondos y los subtítulos están copiados acá; la música se reproduce desde donde ya está publicada, así que esas páginas tienen que seguir en línea.
 
 - `index.html`, `tv.css`, `js/tv.js`: la pantalla, los controles y el audio.
 - `js/scene.js`: el fondo animado y el espectro.
 - `data/catalog.json`: discos, fondos y canciones, en orden. Cada canción lleva su fondo (`scene`), su volumen (`gain`) y dónde termina (`out`).
-- `data/fondos.json`: los fondos que están solo acá y cuál va con cada canción. `tools/build.py` los aplica al catálogo.
+- `data/fondos.json`: los fondos que están solo acá, cuál va con cada canción y los discos agregados directamente al Spectrum. `tools/build.py` los aplica al catálogo.
 - `data/videos.json` y `clips/`: los videoclips. Cada uno reemplaza al fondo animado de la canción con el mismo `src`, con su propio audio, su letra (`subs`) y su duración. Van sin letra fija, porque el canal la pone encima, y con menos de 100 MB, que es el máximo de GitHub. Si el video ya trae la letra dibujada lleva `"fixed": true`; si solo trae dibujado el título, `"whole": true` lo muestra entero y con la letra del canal, y `"titled": true` solo evita que el canal ponga el suyo encima; si su canción no está en el catálogo, `album` dice en qué disco entra. Con `spectrum` (tres colores, de oscuro a claro) el espectro va arriba, en líneas suaves que ondulan y crecen con la música; con `"low": true` esas líneas van abajo, y con `"side": true` va a la izquierda, en hebras verticales que se deshacen en motas, y `hush` dice en qué segundos se apaga para no tapar un texto del video.
 - `subs/`: un verso por línea, `[desde, hasta, texto]` en segundos. Se puede corregir a mano.
 
@@ -18,3 +18,5 @@ Para probarla en la compu: `python3 -m http.server 8000` y abrir http://localhos
 Teclado: espacio pausa, N siguiente, P anterior, S subtítulos, M silencio, F pantalla completa, G guía. Con las flechas y Enter se maneja desde un control remoto.
 
 El espectro de cada disco puede llevar sus propios colores: `tones` en `data/fondos.json` (abajo, arriba y fader). «Maschera di Venezia» usa los tonos claros del vestido de Natalia, también en sus videoclips. Antes, «Dell'amore parliamo dopo» tenía las hebras rosas (`"spectrum": ["#c2246f", "#ff6fb1", "#ffdcee"]`) y «I tuoi occhi» el celeste de los ojos (`["#4a68b8", "#5aa6e6", "#cfe8ff"]`).
+
+«Дикий час» incluye sus ocho temas desde `luisfader/luisfadermusica`; cuatro escenas panorámicas propias de Luis y Natasha acompañan las canciones, con movimiento de cámara y espectro en vivo.
