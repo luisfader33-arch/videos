@@ -5,6 +5,6 @@
 {"src": "https://luisfader.github.io/luisfadermusica/audio/mascheradivenezia/23-lume-blu.mp3", "video": "clips/lume-blu.mp4", "fixed": true, "subs": null, "seconds": 190, "gain": 0.933, "out": 190.2},
 {"src": "https://luisfader.github.io/mascheradivenezia/audio/01-maschera-di-venezia.mp3", "video": "clips/maschera-di-venezia.mp4", "subs": "clip-maschera-di-venezia.json", "seconds": 208, "gain": 0.912, "out": 208.06},
 {"title": "Mujer intrigadora", "album": {"title": "Antitango", "lang": "es", "author": "Luis Fader"}, "video": "clips/mujer-intrigadora.mp4", "fixed": true, "scene": "terraza", "seconds": 243, "gain": 0.733, "in": 0.5, "out": 243.5},
-{"title": "Te amaré", "album": {"title": "Radio Fader: al aire", "lang": "es", "author": "Luis Fader"}, "video": "clips/te-amare.mp4", "spectrum": ["#e0359a", "#ff7cc4", "#fff0f8"], "low": true, "subs": null, "scene": "pista", "seconds": 289, "gain": 0.733, "out": 288.2},
+{"title": "Te amaré", "album": {"title": "Radio Fader: al aire", "lang": "es", "author": "Luis Fader"}, "video": "clips/te-amare-2.mp4", "spectrum": ["#e0359a", "#ff7cc4", "#fff0f8"], "low": true, "subs": null, "scene": "pista", "seconds": 289, "gain": 0.733, "out": 288.2},
 {"title": "Amore d'inverno", "album": {"title": "Итальянское настроение", "lang": "it", "author": "Luis Fader"}, "video": "clips/amore-d-inverno-30.mp4", "titled": true, "subs": "clip-amore-d-inverno.json", "scene": "pista", "seconds": 186, "gain": 0.871, "out": 184}
 ]
