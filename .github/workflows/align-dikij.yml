@@ -13,13 +13,8 @@ jobs:
       fail-fast: false
       matrix:
         track:
-          - 01-moja-tajna
-          - 02-ljubav-i-bol
-          - 03-divlji-chas
           - 04-hladnoca-na-planini
           - 05-ti-si-moj-vetar
-          - 06-kad-me-pogledas
-          - 07-kralica
           - 08-sudbina-moja
     name: Transcribe ${{ matrix.track }}
     steps:
@@ -37,12 +32,12 @@ jobs:
           import imageio_ffmpeg
           audio = np.frombuffer(subprocess.check_output([imageio_ffmpeg.get_ffmpeg_exe(), '-v', 'error', '-i', '/tmp/source.mp3', '-f', 'f32le', '-ar', '16000', '-ac', '1', 'pipe:1']), dtype=np.float32).copy()
           from faster_whisper import WhisperModel
-          model = WhisperModel("medium", device="cpu", compute_type="int8", cpu_threads=4)
-          segments, info = model.transcribe(audio, language="sr", beam_size=5, word_timestamps=True, condition_on_previous_text=False, vad_filter=False)
+          model = WhisperModel("large-v3-turbo", device="cpu", compute_type="int8", cpu_threads=4)
+          segments, info = model.transcribe(audio[:45*16000], language="sr", beam_size=5, word_timestamps=True, condition_on_previous_text=False, vad_filter=False)
           words = []
           for seg in segments:
               for w in seg.words or []:
                   if w.start is not None and w.end is not None:
                       words.append([round(w.start, 2), round(w.end, 2), w.word.strip(), round(w.probability, 3)])
-          print("ALIGN_RESULT:" + json.dumps({"track": os.environ["TRACK"], "duration": info.duration, "words": words}, ensure_ascii=False))
+          print("ALIGN_RESULT:" + json.dumps({"track": os.environ["TRACK"]+"-intro", "duration": info.duration, "words": words}, ensure_ascii=False))
           PY
