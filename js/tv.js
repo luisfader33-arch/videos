@@ -287,11 +287,12 @@ function drawClip() {
   flat.clearRect(0, 0, w, h);
   if (now().side) return drawThreads(now(), w, h);
   if (now().spectrum) return drawSilk(now().spectrum, w, h, now().low);
+  hushed(now().hush);
   const [low, high, cap] = tones(), paint = flat.createLinearGradient(0, y0, 0, y0 - tall);
   paint.addColorStop(0, low); paint.addColorStop(1, high);
-  flat.fillStyle = paint; flat.globalAlpha = .9;
+  flat.fillStyle = paint; flat.globalAlpha = .9 * veil;
   for (let k = 0; k < BARS; k++) { const n = .003 * h + bars[k] * tall; flat.fillRect(x0 + (k + .23) * step, y0 - n, step * .54, n); }
-  flat.fillStyle = cap; flat.globalAlpha = .95;
+  flat.fillStyle = cap; flat.globalAlpha = .95 * veil;
   const thick = Math.max(2, .0034 * h);
   for (let k = 0; k < BARS; k++) flat.fillRect(x0 + (k + .11) * step, y0 - .010 * h - peaks[k] * tall - thick / 2, step * .78, thick);
 }
@@ -333,11 +334,14 @@ const THREADS = [ // [primera barra, última, ondas a lo alto, velocidad, ancho,
   [8, 15, 2.4, -1, 1, 1.2, .8], [4, 10, 1.9, .8, 1, 1.4, .9], [0, 6, 1.4, -.65, 1, 1.8, 1]];
 const pull = THREADS.map(() => 0), motes = [];
 let threadTime = 0, veil = 1, due = 0;
+function hushed(hush) { // el espectro se apaga y vuelve de a poco: `veil` es cuánto se ve
+  const dt = Math.max(0, Math.min(.1, clock - threadTime)), at = deck().el.currentTime, quiet = hush && at > hush[0] && at < hush[1];
+  threadTime = clock; veil += ((quiet ? 0 : 1) - veil) * Math.min(1, dt * 2.5);
+  return { dt, quiet };
+}
 function drawThreads({ spectrum: [deep, rose, light], hush }, w, h) {
   const upright = w / h <= 1.25, low = h * (upright ? .69 : .93), high = h * (upright ? .07 : .06), mid = w * (upright ? .13 : .085), amp = w * (upright ? .1 : .064);
-  const dt = Math.max(0, Math.min(.1, clock - threadTime)); threadTime = clock;
-  const at = deck().el.currentTime, quiet = hush && at > hush[0] && at < hush[1];
-  veil += ((quiet ? 0 : 1) - veil) * Math.min(1, dt * 2.5);
+  const { dt, quiet } = hushed(hush);
   const up = flat.createLinearGradient(0, low, 0, high);
   for (const [at, color] of [[0, deep + "00"], [.1, deep], [.32, rose], [.55, light], [.76, rose + "e0"], [.91, rose + "58"], [1, rose + "00"]]) up.addColorStop(at, color);
   flat.strokeStyle = up; flat.lineCap = flat.lineJoin = "round";
