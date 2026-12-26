@@ -30,12 +30,14 @@ jobs:
           TRACK: ${{ matrix.track }}
         run: |
           set -e
-          curl --fail --silent --show-error --location "https://raw.githubusercontent.com/luisfader/luisfadermusica/main/audio/dikij-chas/${TRACK}.mp3" -o /tmp/source.mp3
+          curl --fail --retry 4 --retry-delay 3 --silent --show-error --location "https://raw.githubusercontent.com/luisfader/luisfadermusica/main/audio/dikij-chas/${TRACK}.mp3" -o /tmp/source.mp3
           python3 - <<'PY'
-          import json, os
+          import json, os, subprocess
+          import numpy as np
+          audio = np.frombuffer(subprocess.check_output(['ffmpeg', '-v', 'error', '-i', '/tmp/source.mp3', '-f', 'f32le', '-ar', '16000', '-ac', '1', 'pipe:1']), dtype=np.float32).copy()
           from faster_whisper import WhisperModel
           model = WhisperModel("medium", device="cpu", compute_type="int8", cpu_threads=4)
-          segments, info = model.transcribe("/tmp/source.mp3", language="sr", beam_size=5, word_timestamps=True, condition_on_previous_text=False, vad_filter=False)
+          segments, info = model.transcribe(audio, language="sr", beam_size=5, word_timestamps=True, condition_on_previous_text=False, vad_filter=False)
           words = []
           for seg in segments:
               for w in seg.words or []:
