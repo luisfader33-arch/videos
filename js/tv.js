@@ -270,6 +270,7 @@ function showClip(song) {
   clip = song.video ? deck().el : null;
   decks.forEach(d => d.el.classList.toggle("on", d.el === clip));
   tv.classList.toggle("clip", !!clip);
+  tv.classList.toggle("silk", !!song.spectrum);
   tv.classList.toggle("fixed", !!song.fixed); // título y letra ya vienen dibujados en el video
   measure();
 }
@@ -277,6 +278,7 @@ function drawClip() {
   const c = $("bars"), w = c.width, h = c.height, x0 = box[0] * w, step = box[2] * w / BARS, y0 = box[1] * h, tall = box[3] * h;
   if ((now().fixed || tv.clientWidth / tv.clientHeight <= 1.25) && clip.readyState > 1) glow.drawImage(clip, 0, 0, 32, 18); // luz del video alrededor
   flat.clearRect(0, 0, w, h);
+  if (now().spectrum) return drawSilk(now().spectrum, w, h);
   const paint = flat.createLinearGradient(0, y0, 0, y0 - tall);
   paint.addColorStop(0, "#ffcc73"); paint.addColorStop(1, "#ff8cbf");
   flat.fillStyle = paint; flat.globalAlpha = .9;
@@ -284,6 +286,37 @@ function drawClip() {
   flat.fillStyle = "#fff7eb"; flat.globalAlpha = .95;
   const thick = Math.max(2, .0034 * h);
   for (let k = 0; k < BARS; k++) flat.fillRect(x0 + (k + .11) * step, y0 - .010 * h - peaks[k] * tall - thick / 2, step * .78, thick);
+}
+// Espectro de seda: líneas suaves arriba de la imagen que ondulan y crecen con la música. Cada una
+// sigue una zona del sonido, de los graves a los agudos. Los colores, de oscuro a claro, vienen de videos.json.
+const SILK = [ // [primera barra, última, ondas a lo ancho, velocidad, alto, grosor, opacidad]
+  [30, 44, 5.2, -1.9, .75, .9, .5], [20, 32, 4.1, 1.5, .85, 1, .6], [13, 22, 3.3, -1.2, .9, 1.1, .7],
+  [8, 15, 2.6, 1, 1, 1.3, .8], [4, 10, 2.1, -.8, 1, 1.5, .9], [0, 6, 1.6, .65, 1, 2, 1]];
+const swell = SILK.map(() => 0);
+let silkTime = 0;
+function drawSilk([deep, iris, light], w, h) {
+  const top = h * .35 - w * 9 / 32, tall = w / h <= 1.25; // en pantallas paradas va en el aire que queda sobre el video
+  const y = tall && top > h * .1 ? top - h * .08 : h * .1, amp = h * .085, mid = w / 2, half = w * .36;
+  const t = performance.now() / 1000, dt = Math.min(.1, t - silkTime); silkTime = t;
+  const across = flat.createLinearGradient(mid - half, 0, mid + half, 0);
+  for (const [at, color] of [[0, deep + "00"], [.14, deep], [.34, iris], [.5, light], [.66, iris], [.86, deep], [1, deep + "00"]]) across.addColorStop(at, color);
+  flat.strokeStyle = across; flat.lineCap = flat.lineJoin = "round";
+  SILK.forEach(([from, to, waves, speed, tallness, thick, alpha], n) => {
+    let level = 0;
+    for (let k = from; k <= to; k++) level += bars[k];
+    level = Math.min(1.1, (level / (to - from + 1) * 1.8) ** 1.5); // la curva separa bien lo suave de lo fuerte
+    swell[n] += (level - swell[n]) * Math.min(1, dt * (level > swell[n] ? 11 : 3.2)); // crece rápido y se calma despacio
+    const size = amp * tallness * (.05 + swell[n]), phase = clock * speed + n * 1.3;
+    flat.beginPath();
+    for (let i = 0; i <= 120; i++) {
+      const x = i / 60 - 1, open = Math.cos(x * Math.PI / 2) ** 2.2; // cerrada en las puntas, abierta en el centro
+      const v = Math.sin(x * waves * Math.PI + phase) * .78 + Math.sin(x * waves * 1.7 * Math.PI - phase * .6) * .22;
+      flat.lineTo(mid + x * half, y + v * open * size);
+    }
+    const line = Math.max(1, h * .00125 * thick);
+    flat.globalAlpha = alpha * .13; flat.lineWidth = line * 6; flat.stroke(); // halo
+    flat.globalAlpha = alpha; flat.lineWidth = line; flat.stroke();
+  });
 }
 function setScene(name) {
   sceneName = name; seed = (list[at] * .618) % 1;

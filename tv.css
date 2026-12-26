@@ -43,6 +43,7 @@ svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.8; strok
   #tv.fixed { --floor: 1vh; --spec: 5vh; }
   .fixed #bars { background: linear-gradient(to top, rgba(7, 6, 10, .75), transparent 12%); }
 }
+#tv.silk #bars { background: linear-gradient(to bottom, rgba(5, 8, 22, .55), transparent 20%); }
 #probe { position: absolute; visibility: hidden; width: var(--spec); height: var(--floor); }
 .bug { position: absolute; top: max(4vh, env(safe-area-inset-top)); right: var(--x); width: 2.3rem; height: 2.3rem; opacity: .62; transition: opacity .6s; }
 .off .bug { opacity: 0; }
