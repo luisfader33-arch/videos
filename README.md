@@ -12,6 +12,7 @@ Es una página aparte de [Fader TV](https://luisfader31.github.io/fadertv/). Los
 - `piano`, en `songOptions` de `data/fondos.json`: muestra arriba a la derecha un piano semitransparente que toca do-si-mi (corchea, corchea y blanca). `at` son los segundos en que empieza cada vez y `eighth`, lo que dura una corchea. Lo usa «Три ноты».
 - `waves`, también en `songOptions`: al tocar la pantalla (o hacer clic) se expanden ondas rosas y verdes que curvan la imagen. Lo usa la «Волны любви» instrumental.
 - `tears`, en un fondo de `data/fondos.json`: las lágrimas caen y dejan en la mesa un resplandor miel, llueve detrás de la ventana y la vela tiene llama (`js/lagrimas.js`). Está hecho a medida de `lagrimas-vivas`, el fondo de «Misterio en tus lágrimas». `like` nombra un fondo parecido, para que no salgan seguidos.
+- `wind`, en un fondo de `data/fondos.json`: nombra la imagen con el pelo y la falda, que se mueven con la brisa sobre el fondo quieto (`js/viento.js`). Está hecho a medida de `abrazo-viento`, el fondo de «Глубина любви», donde Natalia lleva una campera verde claro.
 - `subs/`: un verso por línea, `[desde, hasta, texto]` en segundos. Se puede corregir a mano.
 
 Cuando cambie algo en el repo `fadertv`: `python3 tools/build.py ../fadertv`

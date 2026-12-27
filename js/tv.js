@@ -1,7 +1,7 @@
 import { createRainEffects } from "./lluvia-effects.js?v=1";
 import { videoSource } from "./stretta-hd.js";
 // Fader TV Spectrum: pasa las canciones una tras otra, con su escena, su espectro y su letra.
-import { createStage, loadImage, BARS, WAVES, WAVE_LIFE } from "./scene.js?v=lagrimas-1";
+import { createStage, loadImage, BARS, WAVES, WAVE_LIFE } from "./scene.js?v=viento-1";
 
 const $ = id => document.getElementById(id);
 const tv = $("tv"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;

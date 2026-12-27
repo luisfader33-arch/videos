@@ -7,6 +7,7 @@
 // Cada escena se describe en data/catalog.json. Su máscara lleva en rojo la
 // zona que se mueve (agua, ventana o cielo de tormenta), en verde las luces y en azul el halo.
 import { TEARS } from "./lagrimas.js?v=1";
+import { WIND } from "./viento.js?v=1";
 export const BARS = 48;
 export const WAVES = 8, WAVE_LIFE = 5; // ondas al tocar: cuántas a la vez y cuántos segundos dura cada una
 
@@ -43,6 +44,9 @@ uniform float bend;      // cuánto se curva la imagen al paso de las ondas
 #endif
 #ifdef TEARS
 ${TEARS}
+#endif
+#ifdef WIND
+${WIND}
 #endif
 void main() {
   vec2 v = seen;
@@ -126,6 +130,9 @@ void main() {
   o += vec3(1., .62, .28) * m.b * (lamp - .75) * .55;
 #ifdef TEARS
   o = alive(o, v, m.r, lamp);
+#endif
+#ifdef WIND
+  o = blown(o, v, tint);
 #endif
   // En las escenas de encuadre seguro, integra el espacio sobrante con un
   // degradado del color del borde de la propia ilustración.
@@ -310,13 +317,14 @@ export function createStage(canvas) {
     gl.useProgram(prog);
     if (u.img) gl.uniform1i(u.img, 0);
     if (u.mask) gl.uniform1i(u.mask, 1);
+    if (u.loose) gl.uniform1i(u.loose, 2);
     return programs[key] = { prog, u };
   }
   const buffer = data => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW); return b; };
   const quad = buffer([0, 0, 2, 0, 0, 2]), seeds = buffer(Array.from({ length: 256 }, (_, i) => i + 1));
   gl.enableVertexAttribArray(0); // los dos programas tienen un solo atributo
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-  const textures = [0, 1].map(i => {
+  const textures = [0, 1, 2].map(i => {
     const x = gl.createTexture();
     gl.activeTexture(gl.TEXTURE0 + i);
     gl.bindTexture(gl.TEXTURE_2D, x);
@@ -331,15 +339,17 @@ export function createStage(canvas) {
     async show(next, dir) {
       if (wanted === next) return;
       wanted = next;
-      const pics = await Promise.all([loadImage(dir + next.image), loadImage(dir + next.mask)]);
+      const pics = await Promise.all([next.image, next.mask, ...(next.wind ? [next.wind] : [])].map(f => loadImage(dir + f)));
       if (wanted !== next) return;
-      const define = ({ snow: "#define SNOW\n", window: "#define SNOW\n", rain: "#define SKY\n#define RAIN\n", clouds: "#define SKY\n", dust: "#define DUST\n" }[next.effect] || "") + (next.tears ? "#define TEARS\n" : "");
+      const define = ({ snow: "#define SNOW\n", window: "#define SNOW\n", rain: "#define SKY\n#define RAIN\n", clouds: "#define SKY\n", dust: "#define DUST\n" }[next.effect] || "") + (next.tears ? "#define TEARS\n" : "") + (next.wind ? "#define WIND\n" : "");
       const count = Math.min(256, next.drops || next.snow || next.dust || next.leaves || 0);
       const back = program("back", VERT, FRAG, define), fall = count ? program("fall", FALL_VERT, FALL_FRAG, next.effect === "window" ? "#define RAIN\n#define CALM\n#define GLASS\n" : (next.calm ? "#define CALM\n" : "") + define) : null;
       pics.forEach((pic, i) => {
         gl.activeTexture(gl.TEXTURE0 + i);
         gl.bindTexture(gl.TEXTURE_2D, textures[i]);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, pic);
+        const kind = i === 2 ? gl.RGBA : gl.RGB; // solo la capa del viento tiene transparencia
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, i === 2);
+        gl.texImage2D(gl.TEXTURE_2D, 0, kind, kind, gl.UNSIGNED_BYTE, pic);
       });
       scene = { ...next, define, back, fall, count };
     },
