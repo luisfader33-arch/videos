@@ -13,6 +13,15 @@ const audioUrl = async song => song.video || song.src; // dónde está el audio 
 let discs = [], songs = [], scenes = {};
 let list = [], at = 0, channel = "mix"; // qué se pasa: "mix", "clips" o el número de un disco
 const now = () => songs[list[at]];
+// Secuencias opcionales por canción, ligadas al tiempo real del audio (también al buscar).
+function sceneAt(song, seconds = 0) {
+  let name = song.scene;
+  for (const cut of song.sceneSequence || []) {
+    if (seconds < cut.at) break;
+    name = cut.scene;
+  }
+  return name;
+}
 
 const ready = (async () => {
   const r = await fetch("data/catalog.json", { cache: "no-cache" });
@@ -147,7 +156,11 @@ async function change(to, { soft = false } = {}) {
   fade(old.gain, 0, .4);
   setTimeout(() => { if (mine === turn) { old.el.pause(); cueNext(); } }, 450);
   showClip(song);
-  setScene(song.scene);
+  setScene(sceneAt(song, next.el.currentTime));
+  for (const cut of song.sceneSequence || []) {
+    const s = scenes[cut.scene];
+    if (s) loadImage("escenas/" + s.image).catch(() => {});
+  }
   $("card").classList.toggle("left", !song.video && scenes[song.scene].card === "left");
   loadSubs(song);
   paintSong();
@@ -173,6 +186,10 @@ function tick() {
   const { currentTime } = deck().el;
   if (changing) return;
   if (deck().song === now() && currentTime > length() - 1.1) return advance();
+  if (deck().song === now() && !now().video && now().sceneSequence) {
+    const name = sceneAt(now(), currentTime);
+    if (name !== sceneName && scenes[name]) setScene(name);
+  }
   paintTime();
 }
 function setPlaying(on) {
@@ -281,7 +298,7 @@ function showClip(song) {
 }
 // Colores del espectro, de abajo hacia arriba: los del videoclip, los de su disco o los del canal.
 const TONES = ["#ffcc73", "#ff8cbf", "#fff7eb"];
-const tones = () => now()?.spectrum || discs[now()?.disc]?.tones || TONES;
+const tones = () => now()?.spectrum || now()?.tones || discs[now()?.disc]?.tones || TONES;
 function drawClip() {
   const c = $("bars"), w = c.width, h = c.height, x0 = box[0] * w, step = box[2] * w / BARS, y0 = box[1] * h, tall = box[3] * h;
   if ((now().fixed || now().whole || tv.clientWidth / tv.clientHeight <= 1.25) && clip.readyState > 1) glow.drawImage(clip, 0, 0, 32, 18); // luz del video alrededor

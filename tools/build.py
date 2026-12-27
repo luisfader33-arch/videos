@@ -86,7 +86,9 @@ for album in extra.get("albums", []):
         known.add(track["src"])
 for d in discs:
     if d["title"] in extra["tones"]: d["tones"] = extra["tones"][d["title"]]
-for song in songs: song["scene"] = extra["songs"].get(song["src"], song["scene"])
+for song in songs:
+    song["scene"] = extra["songs"].get(song["src"], song["scene"])
+    song.update(extra.get("songOptions", {}).get(song["src"], {}))
 
 rows = lambda xs: "[\n" + ",\n".join(json.dumps(x, ensure_ascii=False) for x in xs) + "\n]"
 with open(out, "w", encoding="utf-8") as f:
