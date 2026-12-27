@@ -13,6 +13,7 @@
 {"title":"La città triste · Грустный город","lang":"it","author":"Roberto Fader","tones":["#676b6a","#d7a353","#fff0bd"]}
 ],
 "scenes":{
+"lucha-de-a-dos":{"image":"lucha-de-a-dos.webp","mask":"utrom-mascara.webp","effect":"still","focus":[0.46,0.58],"light":[[0,[1,1,1],1],[1,[1,1,1],1]],"safeFrame":true},
 "sudba-escena-01":{"image":"sudba-escena-01.webp","mask":"utrom-mascara.webp","effect":"still","focus":[0.46,0.58],"light":[[0,[1,1,1],1],[1,[1,1,1],1]],"safeFrame":true},
 "sudba-escena-02":{"image":"sudba-escena-02.webp","mask":"utrom-mascara.webp","effect":"still","focus":[0.46,0.58],"light":[[0,[1,1,1],1],[1,[1,1,1],1]],"safeFrame":true},
 "sudba-escena-03":{"image":"sudba-escena-03.webp","mask":"utrom-mascara.webp","effect":"still","focus":[0.46,0.58],"light":[[0,[1,1,1],1],[1,[1,1,1],1]],"safeFrame":true},
