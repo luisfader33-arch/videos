@@ -237,3 +237,19 @@ input::-moz-range-thumb { width: 9px; height: 20px; border: 0; border-radius: 3p
   #tv.showcase .card { padding: .8rem 1rem; }
   #tv.showcase .card h2 { font-size: clamp(2rem, 4.25vw, 3.2rem); }
 }
+
+/* Baci fantasma: la letra queda sobre el canal, fuera de la silueta. */
+#baci-light { display:none; position:absolute; inset:0; width:100%; height:100%; pointer-events:none; opacity:0; mix-blend-mode:screen; stroke:none; }
+#tv.baci #baci-light { display:block; }
+#tv.baci .subs {
+  left:79%; bottom: max(29vh, calc(50vh - 11vw)); max-width:36vw;
+  color:white; font-size:clamp(16px,min(2.35vw,5vh),54px);
+  line-height:1.28; overflow-wrap:anywhere; isolation:isolate;
+}
+#tv.baci .subs::before {
+  content:""; position:absolute; inset:-.35em -.55em; z-index:-1;
+  background:rgba(12,7,32,.69); border-radius:1em; filter:blur(.38em);
+}
+@media (max-aspect-ratio: 7/10) {
+  #tv.baci .subs { left:62%; max-width:70vw; bottom:auto; top:calc(50% + 29vw); transform:translateX(-50%); font-size:min(4.5vw,2.9vh); }
+}

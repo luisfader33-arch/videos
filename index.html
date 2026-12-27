@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Commissioner:wght@400..700&family=Forum&display=swap">
-<link rel="stylesheet" href="tv.css?v=piano-1">
+<link rel="stylesheet" href="tv.css?v=baci-1">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -43,6 +43,20 @@
 
 <main id="tv" class="off">
   <div id="scene" aria-hidden="true"></div>
+  <svg id="baci-light" viewBox="0 0 680 382.7" aria-hidden="true">
+    <defs>
+      <linearGradient id="baci-rim" x2="0" y2="1">
+        <stop stop-color="#ffe7b7"/><stop offset=".47" stop-color="#ffcde6"/>
+        <stop offset=".82" stop-color="#c7dcff"/><stop offset="1" stop-color="#dbcfff" stop-opacity="0"/>
+      </linearGradient>
+      <path id="baci-profile" d="M99 383 L88 362 L90 306 Q71 223 72 198 Q71 161 94 140 Q108 119 132 105 Q128 82 146 77 Q142 36 163 22 Q182 2 207 7 Q249 14 255 35 L251 55 Q263 35 289 45 Q330 45 343 94 Q354 106 349 119 Q367 140 351 162 Q392 188 365 204 Q381 232 360 247 Q364 268 346 270 Q342 293 322 288 Q349 313 355 336 L413 383 M202 112 Q226 131 249 139 L239 117 L230 111 Q216 117 202 112"/>
+    </defs>
+    <g stroke="url(#baci-rim)">
+      <use href="#baci-profile" stroke-width="17" opacity=".56" style="filter:blur(9px)"/>
+      <use href="#baci-profile" stroke-width="6" opacity=".77" style="filter:blur(3px)"/>
+      <use href="#baci-profile" stroke-width="1.6" opacity=".85" style="filter:blur(1px)"/>
+    </g>
+  </svg>
   <div id="clip" aria-hidden="true"><canvas id="glow" width="32" height="18"></canvas></div>
   <canvas id="bars" aria-hidden="true"></canvas>
   <i id="probe" aria-hidden="true"></i>
@@ -99,6 +113,6 @@
     </div>
   </aside>
 </main>
-<script type="module" src="js/tv.js?v=piano-1"></script>
+<script type="module" src="js/tv.js?v=baci-1"></script>
 </body>
 </html>

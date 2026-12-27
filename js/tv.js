@@ -413,9 +413,19 @@ function drawPiano() {
   $("piano").classList.toggle("on", !!piano);
   MOTIF.forEach(([, , from, to], i) => keys[i].classList.toggle("hit", !!piano && piano.at.some(s => t >= s + from * piano.eighth && t < s + (to - .12) * piano.eighth)));
 }
+const rim = $("baci-light");
+const kisses = [11, 22, 50, 61, 81, 100, 110, 121, 141, 158, 181, 200];
+let baci = false;
+function lightKiss(t) {
+  const phase = kisses.reduce((v, start) => Math.max(v, 1 - Math.abs(t - start - 3.5) / 3.5), 0);
+  rim.style.opacity = String(.86 * phase * phase * (3 - 2 * phase));
+}
 function setScene(name) {
   sceneName = name; seed = (list[at] * .618) % 1;
-  const s = scenes[name];
+  baci = name === "bacio" && now()?.subs === "maschera-06-baci-fantasma.json";
+  tv.classList.toggle("baci", baci);
+  rim.style.opacity = "0";
+  const s = baci ? { ...scenes[name], safeFrame: true } : scenes[name];
   $("scene").style.backgroundImage = `url("escenas/${s.image}")`;
   $("scene").classList.toggle("safe-frame", !!s.safeFrame);
   $("scene").style.backgroundPosition = s.safeFrame ? "center" : `${s.focus[0] * 60}% 30%`;
@@ -446,6 +456,7 @@ function draw(dt = 0) {
   if (Math.abs(goal - lift) < .5 || !dt) lift = goal;
   box[1] = tv.classList.contains("off") ? 3 : 1 - (floor + lift) / h; box[3] = spec / h;
   const el = deck()?.el, bass = (bars[2] + bars[4] + bars[6] + bars[8]) / 4;
+  if (baci && !still) lightKiss(el?.currentTime || 0);
   if (clip) drawClip();
   else if (stage?.ready) stage.draw({ time: still ? 0 : clock, progress: el && now() ? el.currentTime / length() : 0, bass: still ? 0 : bass, bars, peaks, box, seed, tones: tones() });
   return peak > .004 || lift !== goal;
