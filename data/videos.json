@@ -172,12 +172,12 @@
         "#defcf6"
       ]
     },
-    "video": "clips/la-lucha-de-a-dos-v2.mp4",
+    "video": "clips/la-lucha-de-a-dos-v3.mp4",
     "fullHD": {
       "mime": "video/mp4; codecs=\"avc1.640028, mp4a.40.2\"",
-      "count": 25,
-      "prefix": "clips/lucha-v2-",
-      "duration": 198.466667
+      "count": 27,
+      "prefix": "clips/lucha-v3-",
+      "duration": 198.533333
     },
     "whole": true,
     "scene": "lucha-de-a-dos",
