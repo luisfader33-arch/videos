@@ -1,7 +1,7 @@
 import { createRainEffects } from "./lluvia-effects.js?v=1";
 import { videoSource } from "./stretta-hd.js";
 // Fader TV Spectrum: pasa las canciones una tras otra, con su escena, su espectro y su letra.
-import { createStage, loadImage, BARS, WAVES, WAVE_LIFE } from "./scene.js?v=ondas-1";
+import { createStage, loadImage, BARS, WAVES, WAVE_LIFE } from "./scene.js?v=lagrimas-1";
 
 const $ = id => document.getElementById(id);
 const tv = $("tv"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -51,7 +51,7 @@ function orderFor(what) {
   if (what === "clips") return songs.flatMap((s, i) => s.video ? [i] : []);
   if (what !== "mix") return songs.flatMap((s, i) => s.disc === what ? [i] : []);
   const groups = {}, out = [];
-  songs.forEach((s, i) => (groups[s.scene] ??= []).push(i));
+  songs.forEach((s, i) => (groups[scenes[s.scene].like || s.scene] ??= []).push(i));
   for (const g of Object.values(groups)) g.sort(() => Math.random() - .5);
   let last = null;
   for (let left = songs.length; left; left--) {

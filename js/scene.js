@@ -6,6 +6,7 @@
 //
 // Cada escena se describe en data/catalog.json. Su máscara lleva en rojo la
 // zona que se mueve (agua, ventana o cielo de tormenta), en verde las luces y en azul el halo.
+import { TEARS } from "./lagrimas.js?v=1";
 export const BARS = 48;
 export const WAVES = 8, WAVE_LIFE = 5; // ondas al tocar: cuántas a la vez y cuántos segundos dura cada una
 
@@ -39,6 +40,9 @@ uniform vec4 cam;
 uniform vec2 wide;       // ancho y alto de la pantalla, sobre el lado más largo
 uniform vec3 wave[${WAVES}];   // cada toque: lugar en la pantalla y segundos que lleva
 uniform float bend;      // cuánto se curva la imagen al paso de las ondas
+#endif
+#ifdef TEARS
+${TEARS}
 #endif
 void main() {
   vec2 v = seen;
@@ -120,6 +124,9 @@ void main() {
   vec3 o = s * tint * glint * (1. - m.g) + s * m.g * lamp * glint;
 #endif
   o += vec3(1., .62, .28) * m.b * (lamp - .75) * .55;
+#ifdef TEARS
+  o = alive(o, v, m.r, lamp);
+#endif
   // En las escenas de encuadre seguro, integra el espacio sobrante con un
   // degradado del color del borde de la propia ilustración.
   float outside = max(max(-v.x, v.x - 1.), max(-v.y, v.y - 1.));
@@ -326,7 +333,7 @@ export function createStage(canvas) {
       wanted = next;
       const pics = await Promise.all([loadImage(dir + next.image), loadImage(dir + next.mask)]);
       if (wanted !== next) return;
-      const define = { snow: "#define SNOW\n", window: "#define SNOW\n", rain: "#define SKY\n#define RAIN\n", clouds: "#define SKY\n", dust: "#define DUST\n" }[next.effect] || "";
+      const define = ({ snow: "#define SNOW\n", window: "#define SNOW\n", rain: "#define SKY\n#define RAIN\n", clouds: "#define SKY\n", dust: "#define DUST\n" }[next.effect] || "") + (next.tears ? "#define TEARS\n" : "");
       const count = Math.min(256, next.drops || next.snow || next.dust || next.leaves || 0);
       const back = program("back", VERT, FRAG, define), fall = count ? program("fall", FALL_VERT, FALL_FRAG, next.effect === "window" ? "#define RAIN\n#define CALM\n#define GLASS\n" : (next.calm ? "#define CALM\n" : "") + define) : null;
       pics.forEach((pic, i) => {
