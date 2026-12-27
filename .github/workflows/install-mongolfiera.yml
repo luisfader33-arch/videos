@@ -1,0 +1,35 @@
+name: Update Mongolfiera
+on:
+  push:
+    branches: [main]
+    paths: ['_mongolfiera/part-*']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            _mongolfiera
+            data
+      - run: |
+          set -euo pipefail
+          mkdir -p clips
+          cat _mongolfiera/part-* > clips/mongolfiera.mp4
+          echo 'be0705ab2da5fa8903411a63eb5e453472295d8518a3961f737eb33f496a6abe  clips/mongolfiera.mp4' | sha256sum -c -
+          python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('data/videos.json')
+          a=json.loads(p.read_text())
+          entry=next(x for x in a if x.get('title')=='Mongolfiera')
+          entry['video']='clips/mongolfiera.mp4?v=volo2'
+          p.write_text('[\n'+',\n'.join(json.dumps(x,ensure_ascii=False) for x in a)+'\n]\n')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --sparse -f clips/mongolfiera.mp4 data/videos.json
+          git rm -r _mongolfiera
+          git commit -m "Update Mongolfiera flight and kiss"
+          git push origin HEAD:main
