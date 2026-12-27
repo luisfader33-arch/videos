@@ -9,5 +9,5 @@
 {"title": "Amore d'inverno", "album": {"title": "Итальянское настроение", "lang": "it", "author": "Luis Fader"}, "video": "clips/amore-d-inverno-30.mp4", "titled": true, "subs": "clip-amore-d-inverno.json", "scene": "pista", "seconds": 186, "gain": 0.871, "out": 184},
 {"src": "https://luisfader.github.io/luisfadermusica/audio/mascheradivenezia/18-moretta.mp3", "video": "clips/moretta.mp4?v=ecg2", "whole": true, "subs": "maschera-18-moretta.json", "seconds": 150, "gain": 0.891, "out": 149.8, "embeddedSpectrum": true},
 {"title": "Mongolfiera", "album": {"title": "Maschera di Venezia", "lang": "it", "author": "Luis Fader"}, "video": "clips/mongolfiera.mp4?v=volo3", "whole": true, "embeddedSpectrum": true, "scene": "luna", "seconds": 211, "gain": 0.89, "out": 211.46, "subs": "clip-mongolfiera.json"},
-{"title":"Stretta a te","album":{"title":"Maschera di Venezia","lang":"it","author":"Luis Fader"},"video":"clips/stretta-a-te.mp4?v=monopattino","whole":true,"fixed":true,"embeddedSpectrum":true,"scene":"luna","seconds":178,"gain":0.89,"out":177.47,"subs":null}
+{"title":"Stretta a te","album":{"title":"Maschera di Venezia","lang":"it","author":"Luis Fader"},"video":"clips/stretta-a-te.mp4?v=paseo2fix","whole":true,"fixed":true,"embeddedSpectrum":true,"scene":"luna","seconds":178,"gain":0.89,"out":177.47,"subs":null}
 ]
