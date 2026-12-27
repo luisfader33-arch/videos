@@ -402,6 +402,17 @@ function drawThreads({ spectrum: [deep, rose, light], hush }, w, h) {
     flat.globalAlpha = a * .95; flat.beginPath(); flat.arc(m.x * w, m.y * h, r, 0, 6.3); flat.fill();
   }
 }
+// Piano: dos octavas en las que se tocan do, si y mi (corchea, corchea y blanca), solo en las canciones con `piano`:
+// `at` dice en qué segundos empieza cada vez, sobre el pulso, y `eighth` cuánto dura una corchea.
+const MOTIF = [["do", 7, 0, 1], ["si", 6, 1, 2], ["mi", 9, 2, 6]]; // [nota, tecla blanca, desde, hasta], en corcheas
+$("piano").innerHTML = Array.from({ length: 14 }, (_, i) => `<rect class="${MOTIF.find(m => m[1] === i)?.[0] || ""}" x="${i * 10 + .3}" width="9.4" height="46" rx="1.2"/>`).join("")
+  + [0, 1, 3, 4, 5, 7, 8, 10, 11, 12].map(i => `<rect class="black" x="${i * 10 + 7}" width="6" height="28" rx=".9"/>`).join("");
+const keys = MOTIF.map(([note]) => $("piano").querySelector("." + note));
+function drawPiano() {
+  const piano = deck()?.song === now() && now()?.piano, t = deck()?.el.currentTime;
+  $("piano").classList.toggle("on", !!piano);
+  MOTIF.forEach(([, , from, to], i) => keys[i].classList.toggle("hit", !!piano && piano.at.some(s => t >= s + from * piano.eighth && t < s + (to - .12) * piano.eighth)));
+}
 function setScene(name) {
   sceneName = name; seed = (list[at] * .618) % 1;
   const s = scenes[name];
@@ -429,6 +440,7 @@ function draw(dt = 0) {
     if (peaks[k] <= bars[k]) { peaks[k] = bars[k]; speed[k] = 0; }
     peak = Math.max(peak, peaks[k]);
   }
+  drawPiano();
   const goal = barHeight(), h = tv.clientHeight;
   lift += (goal - lift) * Math.min(1, dt * 9);
   if (Math.abs(goal - lift) < .5 || !dt) lift = goal;
