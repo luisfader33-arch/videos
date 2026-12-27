@@ -1,0 +1,11 @@
+[
+{"src":"https://luisfader.github.io/luisfadermusica/audio/mascheradivenezia/19-indovina-il-mio-nome.mp3","video":"clips/indovina-il-mio-nome.mp4","subs":"clip-indovina-il-mio-nome.json","seconds":154,"gain":0.861,"out":154.08},
+{"src":"https://robertfader4-pixel.github.io/radiofader-musica/audio/music/it/i-tuoi-occhi.mp3","video":"clips/i-tuoi-occhi.mp4","fixed":true,"spectrum":["#93a0f7","#c3cbff","#f6f4ff"],"subs":null,"seconds":192,"gain":1,"out":191.5},
+{"src":"https://luisfader.github.io/luisfadermusica/audio/mascheradivenezia/22-dell-amore-parliamo-dopo.mp3","video":"clips/dell-amore-parliamo-dopo.mp4","spectrum":["#93a0f7","#c3cbff","#f6f4ff"],"side":true,"hush":[149.6,154.6],"subs":"clip-dell-amore-parliamo-dopo.json","seconds":168,"gain":0.912,"out":167.2},
+{"src":"https://luisfader.github.io/luisfadermusica/audio/mascheradivenezia/23-lume-blu.mp3","video":"clips/lume-blu.mp4","fixed":true,"subs":null,"seconds":190,"gain":0.933,"out":190.2},
+{"src":"https://luisfader.github.io/mascheradivenezia/audio/01-maschera-di-venezia.mp3","video":"clips/maschera-di-venezia-3.mp4","hush":[205.8,214],"subs":"clip-maschera-di-venezia.json","seconds":212,"gain":0.912,"out":213.4},
+{"title":"Mujer intrigadora","album":{"title":"Antitango","lang":"es","author":"Luis Fader"},"video":"clips/mujer-intrigadora.mp4","fixed":true,"scene":"terraza","seconds":243,"gain":0.733,"in":0.5,"out":243.5},
+{"title":"Te amaré","album":{"title":"Radio Fader: al aire","lang":"es","author":"Luis Fader"},"video":"clips/te-amare-3.mp4","spectrum":["#e0359a","#ff7cc4","#fff0f8"],"low":true,"subs":null,"scene":"pista","seconds":289,"gain":0.733,"out":288.2},
+{"title":"Amore d'inverno","album":{"title":"Итальянское настроение","lang":"it","author":"Luis Fader"},"video":"clips/amore-d-inverno-30.mp4","titled":true,"subs":"clip-amore-d-inverno.json","scene":"pista","seconds":186,"gain":0.871,"out":184},
+{"src":"https://luisfader.github.io/luisfadermusica/audio/mascheradivenezia/18-moretta.mp3","video":"clips/moretta.mp4?v=ecg2","whole":true,"subs":"maschera-18-moretta.json","seconds":150,"gain":0.891,"out":149.8,"embeddedSpectrum":true}
+]

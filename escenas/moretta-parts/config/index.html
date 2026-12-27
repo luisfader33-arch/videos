@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fader TV Spectrum</title>
+<meta name="claude:search" content="Canal de música a pantalla completa: canciones una tras otra con fondo animado, audiospectrum en vivo y subtítulos sincronizados. Tiene guía con lo que suena y lo que viene, y controles de pausa, siguiente, volumen y pantalla completa.">
+<meta name="description" content="Fader TV Spectrum: un canal que pasa solo videos musicales con audiospectrum, sin parar.">
+<meta name="theme-color" content="#07060a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Commissioner:wght@400..700&family=Forum&display=swap">
+<link rel="stylesheet" href="tv.css?v=ecg2">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- Logo de Fader TV: tres faders de consola, cada uno a distinta altura. -->
+  <symbol id="mark" viewBox="0 0 32 32">
+    <rect width="32" height="32" rx="8" fill="#ff3b30"/>
+    <g fill="#fff">
+      <rect x="8" y="6" width="2" height="20" rx="1" opacity=".4"/><rect x="15" y="6" width="2" height="20" rx="1" opacity=".4"/><rect x="22" y="6" width="2" height="20" rx="1" opacity=".4"/>
+      <rect x="5.5" y="16" width="7" height="4.5" rx="1.5"/><rect x="12.5" y="9" width="7" height="4.5" rx="1.5"/><rect x="19.5" y="19" width="7" height="4.5" rx="1.5"/>
+    </g>
+  </symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v8M7 6.3a8 8 0 1 0 10 0"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M18 6v12l-9-6zM6 6v12" fill="currentColor"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M6 6v12l9-6zM18 6v12" fill="currentColor"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 5.5v13M15.5 5.5v13" stroke-width="3.4"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.500H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.500a7.8 7.8 0 0 1 0 11"/></symbol>
+  <symbol id="i-muted" viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 6v12l-4.5-3.500H4z" fill="currentColor"/><path d="M16 9.500l5 5M21 9.500l-5 5"/></symbol>
+  <symbol id="i-subs" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M6.5 11.500h6M15.5 11.500h2M6.5 15.200h2M11.5 15.200h6"/></symbol>
+  <symbol id="i-guide" viewBox="0 0 24 24"><path d="M4 6.500h16M4 12h16M4 17.500h9"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+  <symbol id="i-unfull" viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</svg>
+
+<main id="tv" class="off">
+  <div id="scene" aria-hidden="true"></div>
+  <div id="clip" aria-hidden="true"><canvas id="glow" width="32" height="18"></canvas></div>
+  <canvas id="bars" aria-hidden="true"></canvas>
+  <i id="probe" aria-hidden="true"></i>
+  <svg class="bug" aria-hidden="true"><use href="#mark"/></svg>
+
+  <div id="card" class="card" aria-live="polite"><h2 id="cardTitle"></h2><p id="cardDisc"></p></div>
+  <p id="subs" class="subs" hidden></p>
+
+  <div id="curtain" class="curtain" aria-hidden="true">
+    <svg class="faders" viewBox="0 0 32 32">
+      <rect width="32" height="32" rx="8" fill="#ff3b30"/>
+      <g fill="#fff"><rect x="8" y="6" width="2" height="20" rx="1" opacity=".4"/><rect x="15" y="6" width="2" height="20" rx="1" opacity=".4"/><rect x="22" y="6" width="2" height="20" rx="1" opacity=".4"/>
+      <rect class="k1" x="5.5" y="16" width="7" height="4.5" rx="1.5"/><rect class="k2" x="12.5" y="9" width="7" height="4.5" rx="1.5"/><rect class="k3" x="19.5" y="19" width="7" height="4.5" rx="1.5"/></g>
+    </svg>
+    <div class="wordmark">Fader TV</div>
+  </div>
+
+  <section id="start" class="start">
+    <div>
+      <h1><svg aria-hidden="true"><use href="#mark"/></svg><span class="wordmark">Fader TV</span> <span class="spectrum">Spectrum</span></h1>
+      <p>Un canal que pasa solo videos musicales, sin parar.</p>
+      <button id="power" type="button"><svg aria-hidden="true"><use href="#i-power"/></svg>Encender</button>
+      <p id="startNote" class="note" role="alert"></p>
+    </div>
+  </section>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <div id="bar" class="bar" inert>
+    <div class="now"><span id="nowTitle"></span><span id="nowTime" class="time"></span></div>
+    <div class="line" aria-hidden="true"><i id="line"></i></div>
+    <div class="buttons">
+      <button type="button" data-do="prev" aria-label="Anterior" title="Anterior"><svg><use href="#i-prev"/></svg></button>
+      <button type="button" data-do="play" class="big" aria-label="Pausar" title="Pausar"><svg><use href="#i-pause"/></svg></button>
+      <button type="button" data-do="next" aria-label="Siguiente" title="Siguiente"><svg><use href="#i-next"/></svg></button>
+      <span class="gap"></span>
+      <div class="volume">
+        <button type="button" data-do="mute" aria-label="Silenciar" title="Silenciar"><svg><use href="#i-sound"/></svg></button>
+        <input id="volume" type="range" min="0" max="100" value="100" aria-label="Volumen">
+      </div>
+      <button type="button" data-do="subs" aria-label="Subtítulos" title="Subtítulos"><svg><use href="#i-subs"/></svg></button>
+      <button type="button" data-do="full" aria-label="Pantalla completa" title="Pantalla completa"><svg><use href="#i-full"/></svg></button>
+      <button type="button" data-do="guide" class="text" aria-expanded="false" aria-controls="guide"><svg><use href="#i-guide"/></svg><span>Guía</span></button>
+    </div>
+  </div>
+
+  <aside id="guide" class="guide" aria-label="Guía" inert>
+    <header><h2>Guía</h2><button type="button" class="close" data-do="guide" aria-label="Cerrar la guía"><svg><use href="#i-close"/></svg></button></header>
+    <div class="scroll">
+      <section class="g-now"><h3>Ahora</h3><p id="gTitle" class="g-title"></p><p id="gDisc" class="g-sub"></p><div class="line" aria-hidden="true"><i id="gLine"></i></div></section>
+      <section><h3>Después</h3><ol id="gNext"></ol></section>
+      <section><h3>Qué querés ver</h3><div id="gDiscs"></div></section>
+    </div>
+  </aside>
+</main>
+<script type="module" src="js/tv.js?v=ecg2"></script>
+</body>
+</html>
