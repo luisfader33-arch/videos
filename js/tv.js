@@ -1,3 +1,4 @@
+import { videoSource } from "./stretta-hd.js";
 // Fader TV Spectrum: pasa las canciones una tras otra, con su escena, su espectro y su letra.
 import { createStage, loadImage, BARS, WAVES, WAVE_LIFE } from "./scene.js?v=ondas-1";
 
@@ -113,7 +114,7 @@ function cue(d, song) {
       const done = e => { d.el.removeEventListener("canplay", done); d.el.removeEventListener("error", done); clearTimeout(limit); e?.type === "canplay" || (!e && song.video && d.el.readyState) ? ok() : no(new Error("audio")); };
       const limit = setTimeout(done, song.video ? 12000 : 25000) /* hay celulares que no adelantan video hasta que arranca */;
       d.el.addEventListener("canplay", done); d.el.addEventListener("error", done);
-      d.el.src = url;
+      d.el.src = videoSource(d, song, url);
       d.el.load();
     });
     if (song.in && d.song === song) d.el.currentTime = song.in;
