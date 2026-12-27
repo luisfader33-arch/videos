@@ -101,7 +101,7 @@
 {"title":"Corazón de hojalata","disc":0,"seconds":208,"src":"https://luisfader.github.io/luisfadermusica/audio/misterio/23-corazon-de-hojalata.mp3","scene":"zorro","subs":"misterio-23-corazon-de-hojalata.json","gain":0.977,"out":208.39},
 {"title":"Глубина любви","disc":1,"seconds":185,"src":"https://luisfader.github.io/volny/audio/15-glubina-lyubvi.mp3","scene":"abrazo","gain":0.716,"out":185.42},
 {"title":"Дождь","disc":1,"seconds":176,"src":"https://luisfader.github.io/volny/audio/13-dozhd.mp3","scene":"paraguas","gain":0.676,"out":176.35},
-{"title":"Волны любви","disc":1,"seconds":154,"src":"https://luisfader.github.io/volny/audio/05-volny-lyubvi.mp3","scene":"acantilado","gain":0.61,"out":153.5,"in":0.74},
+{"title":"Волны любви","disc":1,"seconds":154,"src":"https://luisfader.github.io/volny/audio/05-volny-lyubvi.mp3","scene":"acantilado","gain":0.61,"out":153.5,"in":0.74,"waves":true},
 {"title":"Судьба","disc":1,"seconds":183,"src":"https://luisfader.github.io/volny/audio/06-sudba.mp3","scene":"puente","subs":"volny-06-sudba.json","gain":1.096,"out":182.59},
 {"title":"Misterio en tus lágrimas","disc":1,"seconds":189,"src":"https://luisfader.github.io/luisfadermusica/audio/volny-lyubvi/misterio-en-tus-lagrimas.mp3","scene":"lagrimas","gain":0.832,"out":189.02},
 {"title":"Noche profunda","disc":1,"seconds":265,"src":"https://luisfader.github.io/luisfadermusica/audio/volny-lyubvi/noche-profunda.mp3","scene":"balcon","gain":0.861,"out":264.98},

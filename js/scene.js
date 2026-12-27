@@ -7,10 +7,11 @@
 // Cada escena se describe en data/catalog.json. Su máscara lleva en rojo la
 // zona que se mueve (agua, ventana o cielo de tormenta), en verde las luces y en azul el halo.
 export const BARS = 48;
+export const WAVES = 8, WAVE_LIFE = 5; // ondas al tocar: cuántas a la vez y cuántos segundos dura cada una
 
-const VERT = `attribute vec2 p; varying vec2 v, scr;
+const VERT = `attribute vec2 p; varying vec2 seen, scr;
 uniform vec4 cam;  // parte de la imagen que se ve: origen y tamaño
-void main() { scr = vec2(p.x, 1. - p.y); v = cam.xy + scr * cam.zw; gl_Position = vec4(p * 2. - 1., 0., 1.); }`;
+void main() { scr = vec2(p.x, 1. - p.y); seen = cam.xy + scr * cam.zw; gl_Position = vec4(p * 2. - 1., 0., 1.); }`;
 
 const FRAG = `
 #ifdef GL_FRAGMENT_PRECISION_HIGH
@@ -18,7 +19,7 @@ precision highp float;
 #else
 precision mediump float;
 #endif
-varying vec2 v, scr;   // punto de la imagen y punto de la pantalla
+varying vec2 seen, scr; // punto de la imagen y punto de la pantalla
 uniform sampler2D img, mask;
 uniform vec3 tint;      // color del ambiente según el momento
 uniform float t, lamp, hor;  // segundos, brillo de las luces, altura del horizonte
@@ -33,7 +34,31 @@ vec2 bar(float i) {
   for (int j = 0; j < ${BARS / 4}; j++) if (float(j) == k) { q = b[j]; r = pk[j]; }
   return m < .5 ? vec2(q.x, r.x) : m < 1.5 ? vec2(q.y, r.y) : m < 2.5 ? vec2(q.z, r.z) : vec2(q.w, r.w);
 }
+#ifdef TOUCH
+uniform vec4 cam;
+uniform vec2 wide;       // ancho y alto de la pantalla, sobre el lado más largo
+uniform vec3 wave[${WAVES}];   // cada toque: lugar en la pantalla y segundos que lleva
+uniform float bend;      // cuánto se curva la imagen al paso de las ondas
+#endif
 void main() {
+  vec2 v = seen;
+#ifdef TOUCH
+  // De cada toque sale un tren de anillos, uno rosa y uno verde, que se abre, curva la imagen como el agua y se apaga.
+  vec2 push = vec2(0.);
+  float pink = 0., green = 0.;
+  for (int i = 0; i < ${WAVES}; i++) {
+    float age = wave[i].z;
+    if (age < 0.) continue;
+    vec2 q = (scr - wave[i].xy) * wide;
+    float r = length(q), behind = age * (.34 - .024 * age) - r;
+    float force = smoothstep(-.012, .012, behind) * exp(-max(behind, 0.) * 4.5) * pow(max(0., 1. - age / ${WAVE_LIFE}.), 1.4) * smoothstep(0., .12, age);
+    float swing = cos((behind - .016) * 72.);
+    pink += force * pow(.5 + .5 * swing, 5.);
+    green += force * pow(.5 - .5 * swing, 5.);
+    push += q / max(r, .001) * force * swing * smoothstep(0., .03, r);
+  }
+  v += push / wide * cam.zw * .007 * bend;
+#endif
 #ifdef SNOW
   // Interior: afuera cambia la hora del día y adentro la luz sigue cálida.
   vec3 m = texture2D(mask, v).rgb;
@@ -108,6 +133,10 @@ void main() {
   // Bordes y piso más oscuros, como en el cine: ahí van el espectro y los subtítulos.
   vec2 e = scr - .5;
   o *= (1. - .55 * smoothstep(.5, 1., scr.y)) * (1. - .5 * dot(e, e));
+#ifdef TOUCH
+  o = mix(o, vec3(1., .30, .66), min(.62, pink * .7)) + vec3(.42, .16, .30) * pink * pink * pink;
+  o = mix(o, vec3(.22, .95, .58), min(.62, green * .7)) + vec3(.14, .38, .24) * green * green * green;
+#endif
   // Espectro: cada barra lleva encima su fader, que sube de golpe y baja despacio.
   float x = (scr.x - box.x) / box.z * ${BARS}., y = box.y - scr.y;
   if (y > -.002 && y < box.w * 1.2 && x > 0. && x < ${BARS}.) {
@@ -305,11 +334,12 @@ export function createStage(canvas) {
         gl.bindTexture(gl.TEXTURE_2D, textures[i]);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, pic);
       });
-      scene = { ...next, back, fall, count };
+      scene = { ...next, define, back, fall, count };
     },
-    draw({ time, progress, bass, bars, peaks, box, seed, tones }) {
+    // `waves`, solo en las canciones con ondas al tocar: [x, y, segundos] de cada toque. `calm` no curva la imagen.
+    draw({ time, progress, bass, bars, peaks, box, seed, tones, waves, calm }) {
       if (!scene) return;
-      const { back, fall, count } = scene, l = lightAt(scene.light, progress);
+      const { fall, count } = scene, back = waves ? program("back", VERT, FRAG, scene.define + "#define TOUCH\n") : scene.back, l = lightAt(scene.light, progress);
       const cam = cameraAt(time, canvas.width / canvas.height, scene.focus, seed, scene.safeFrame);
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.useProgram(back.prog);
@@ -324,6 +354,12 @@ export function createStage(canvas) {
       gl.uniform4fv(back.u.box, box);
       gl.uniform4fv(back.u.cam, cam);
       gl.uniform1f(back.u.px, 1 / canvas.height);
+      if (waves) {
+        const long = Math.max(canvas.width, canvas.height);
+        gl.uniform2f(back.u.wide, canvas.width / long, canvas.height / long);
+        gl.uniform3fv(back.u.wave, Array.from({ length: WAVES }, (_, i) => waves[i] || [0, 0, -1]).flat());
+        gl.uniform1f(back.u.bend, calm ? 0 : 1);
+      }
       gl.bindBuffer(gl.ARRAY_BUFFER, quad);
       gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
