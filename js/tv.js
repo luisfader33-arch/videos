@@ -1,5 +1,5 @@
 // Fader TV Spectrum: pasa las canciones una tras otra, con su escena, su espectro y su letra.
-import { createStage, loadImage, BARS } from "./scene.js?v=safe-frame-1";
+import { createStage, loadImage, BARS, WAVES, WAVE_LIFE } from "./scene.js?v=ondas-1";
 
 const $ = id => document.getElementById(id);
 const tv = $("tv"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -420,6 +420,14 @@ function lightKiss(t) {
   const phase = kisses.reduce((v, start) => Math.max(v, 1 - Math.abs(t - start - 3.5) / 3.5), 0);
   rim.style.opacity = String(.86 * phase * phase * (3 - 2 * phase));
 }
+// Ondas rosas y verdes que salen de donde se toca, solo en las canciones con `waves`. Las dibuja scene.js.
+let waves = []; // [x, y, segundos que lleva], de 0 a 1 en la pantalla
+function addWave(e) {
+  if (!now()?.waves || clip || tv.classList.contains("off") || e.target.closest(".guide")) return;
+  const r = tv.getBoundingClientRect();
+  waves = [...waves, [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, 0]].slice(-WAVES);
+  run();
+}
 function setScene(name) {
   sceneName = name; seed = (list[at] * .618) % 1;
   baci = name === "bacio" && now()?.subs === "maschera-06-baci-fantasma.json";
@@ -451,6 +459,7 @@ function draw(dt = 0) {
     peak = Math.max(peak, peaks[k]);
   }
   drawPiano();
+  waves = now()?.waves ? waves.map(([x, y, age]) => [x, y, age + dt]).filter(w => w[2] < WAVE_LIFE) : [];
   const goal = barHeight(), h = tv.clientHeight;
   lift += (goal - lift) * Math.min(1, dt * 9);
   if (Math.abs(goal - lift) < .5 || !dt) lift = goal;
@@ -458,8 +467,8 @@ function draw(dt = 0) {
   const el = deck()?.el, bass = (bars[2] + bars[4] + bars[6] + bars[8]) / 4;
   if (baci && !still) lightKiss(el?.currentTime || 0);
   if (clip) drawClip();
-  else if (stage?.ready) stage.draw({ time: still ? 0 : clock, progress: el && now() ? el.currentTime / length() : 0, bass: still ? 0 : bass, bars, peaks, box, seed, tones: tones() });
-  return peak > .004 || lift !== goal;
+  else if (stage?.ready) stage.draw({ time: still ? 0 : clock, progress: el && now() ? el.currentTime / length() : 0, bass: still ? 0 : bass, bars, peaks, box, seed, tones: tones(), waves: now()?.waves && waves, calm: still });
+  return peak > .004 || lift !== goal || waves.length > 0;
 }
 function frame(t) {
   frameId = requestAnimationFrame(frame);
@@ -617,9 +626,11 @@ tv.addEventListener("click", e => {
 });
 // Con mouse, moverlo muestra los controles; con el dedo, un toque los muestra o los esconde.
 tv.addEventListener("pointermove", e => { if (e.pointerType === "mouse" && (e.movementX || e.movementY)) wake(); });
+tv.addEventListener("pointerdown", addWave);
 tv.addEventListener("pointerup", e => {
   if (e.pointerType === "mouse") return;
-  if (!$("bar").inert && !guideOpen() && !e.target.closest(".bar,.guide")) rest(); else wake(5000);
+  // Con ondas, tocar seguido no esconde los controles: se van solos, y la imagen no sube y baja con cada toque.
+  if (!now()?.waves && !$("bar").inert && !guideOpen() && !e.target.closest(".bar,.guide")) rest(); else wake(5000);
 });
 tv.addEventListener("focusin", () => wake(6000));
 
