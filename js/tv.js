@@ -1,3 +1,4 @@
+import { createRainEffects } from "./lluvia-effects.js?v=1";
 import { videoSource } from "./stretta-hd.js";
 // Fader TV Spectrum: pasa las canciones una tras otra, con su escena, su espectro y su letra.
 import { createStage, loadImage, BARS, WAVES, WAVE_LIFE } from "./scene.js?v=ondas-1";
@@ -470,7 +471,13 @@ function setScene(name) {
   $("scene").style.backgroundPosition = s.safeFrame ? "center" : `${s.focus[0] * 60}% 30%`;
   sceneReady = (stage ? stage.show(s, "escenas/") : loadImage("escenas/" + s.image)).then(() => { if (!frameId) draw(); run(); }).catch(() => { stage = null; canvas.remove(); });
 }
+const drawRain = createRainEffects($("scene"));
 function draw(dt = 0) {
+  const song = now();
+  const songTime = deck()?.el.currentTime || 0;
+  const rainScene = song?.visualClip && !clip ? sceneName : null;
+  const cut = rainScene ? song.sceneSequence?.find(entry => entry.scene === rainScene) : null;
+  drawRain(rainScene, songTime - (cut?.at || 0), clock, tv, !!visualClip && !visualClip.hidden);
   let peak = 0;
   const alive = analyser && playing;
   if (alive) analyser.getByteFrequencyData(bins); else bins?.fill(0);
@@ -512,7 +519,7 @@ function frame(t) {
   if (raw < 300 && ++count) slow += raw;
   if (count === 60) { if (slow / 60 > 42 && quality > .5) { quality *= .75; fit(); } count = slow = 0; }
 }
-function run() { if (!frameId && !document.hidden && (stage || clip)) { last = performance.now(); count = slow = 0; frameId = requestAnimationFrame(frame); } }
+function run() { if (!frameId && !document.hidden && (stage || clip || now()?.visualClip)) { last = performance.now(); count = slow = 0; frameId = requestAnimationFrame(frame); } }
 
 // ── Lo que se lee ──────────────────────────────────────────────────────────
 let cardTimer = 0, toastTimer = 0;
