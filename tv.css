@@ -54,6 +54,20 @@ svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.8; strok
 .bug { position: absolute; top: max(4vh, env(safe-area-inset-top)); right: var(--x); width: 2.3rem; height: 2.3rem; opacity: .62; transition: opacity .6s; }
 .off .bug { opacity: 0; }
 
+/* Piano de «Три ноты»: teclas de vidrio en el cielo, debajo del logo. Cada nota toma un color de la escena. */
+.piano {
+  position: absolute; top: calc(max(4vh, env(safe-area-inset-top)) + 3.1rem); right: var(--x); width: clamp(9rem, 25vw, 34rem); height: auto;
+  overflow: visible; stroke: none; opacity: 0; visibility: hidden; transition: opacity 1s, visibility 0s 1s; pointer-events: none;
+}
+.piano.on { opacity: 1; visibility: visible; transition: opacity 1s; }
+.off .piano { opacity: 0; }
+.piano rect { fill: rgba(226, 226, 255, .26); stroke: rgba(236, 234, 255, .42); stroke-width: .35; transition: fill .7s ease-out, filter .7s ease-out; }
+.piano .black { fill: rgba(9, 10, 34, .62); stroke: rgba(236, 234, 255, .2); }
+.piano .do { --note: #ffc35c; } /* la luz de la ventana */
+.piano .si { --note: #b48cff; } /* las glicinas */
+.piano .mi { --note: #ff86a8; } /* el vestido */
+.piano .hit { fill: var(--note); fill-opacity: .88; filter: drop-shadow(0 0 5px var(--note)); transition-duration: .06s; }
+
 /* Título y disco, al empezar cada tema. Va sobre el paisaje, del lado contrario a los personajes. */
 .card {
   position: absolute; left: 56%; right: var(--x); bottom: calc(var(--floor) + var(--spec) + 15vh);
