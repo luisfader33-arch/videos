@@ -191,5 +191,30 @@
     "out": 198.4,
     "subs": null,
     "fixed": true
+  },
+  {
+    "title": "Sotto la cupola di vetro",
+    "album": {
+      "title": "Maschera di Venezia",
+      "lang": "it",
+      "author": "Luis Fader"
+    },
+    "video": "clips/sotto-la-cupola-di-vetro.mp4",
+    "fixed": true,
+    "whole": true,
+    "spectrum": [
+      "#93a0f7",
+      "#c3cbff",
+      "#f6f4ff"
+    ],
+    "hush": [
+      212.4,
+      221.8
+    ],
+    "scene": "luna",
+    "seconds": 222,
+    "gain": 0.89,
+    "out": 221.5,
+    "subs": null
   }
 ]
