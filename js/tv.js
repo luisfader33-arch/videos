@@ -274,6 +274,7 @@ function showClip(song) {
   tv.classList.toggle("silk", !!song.spectrum && !song.side);
   tv.classList.toggle("side", !!song.side);
   tv.classList.toggle("low", !!song.low);
+  tv.classList.toggle("embedded-spectrum", !!song.embeddedSpectrum);
   tv.classList.toggle("whole", !!song.whole); // se ve entero y con su propio título; la letra la pone el canal
   tv.classList.toggle("fixed", !!song.fixed); // título y letra ya vienen dibujados en el video
   measure();
@@ -285,6 +286,7 @@ function drawClip() {
   const c = $("bars"), w = c.width, h = c.height, x0 = box[0] * w, step = box[2] * w / BARS, y0 = box[1] * h, tall = box[3] * h;
   if ((now().fixed || now().whole || tv.clientWidth / tv.clientHeight <= 1.25) && clip.readyState > 1) glow.drawImage(clip, 0, 0, 32, 18); // luz del video alrededor
   flat.clearRect(0, 0, w, h);
+  if (now().embeddedSpectrum) return; // the MP4 contains the music-reactive spectrum
   if (now().side) return drawThreads(now(), w, h);
   if (now().spectrum) return drawSilk(now().spectrum, w, h, now().low);
   hushed(now().hush);

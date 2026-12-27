@@ -194,3 +194,8 @@ input::-moz-range-thumb { width: 9px; height: 20px; border: 0; border-radius: 3p
   .start p { margin: .7rem 0 1rem; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01s !important; } }
+
+/* Videoclips with their own audio-reactive spectrum: don't cover it with a second layer. */
+#tv.embedded-spectrum #bars { background: transparent; }
+
+@media (min-aspect-ratio: 5/4) { #tv.embedded-spectrum .subs { bottom: max(17vh, calc(50vh - 18vw)); } }
