@@ -199,3 +199,27 @@ input::-moz-range-thumb { width: 9px; height: 20px; border: 0; border-radius: 3p
 #tv.embedded-spectrum #bars { background: transparent; }
 
 @media (min-aspect-ratio: 5/4) { #tv.embedded-spectrum .subs { bottom: max(17vh, calc(50vh - 18vw)); } }
+
+/* Encuadre seguro y títulos de las ilustraciones con secuencia. */
+#scene.safe-frame { background-size: contain; background-position: center; }
+#tv.showcase .card {
+  padding: clamp(.85rem, 2vw, 2rem);
+  border-radius: .65rem;
+  background: linear-gradient(110deg, rgba(7,12,24,.87), rgba(7,12,24,.46) 82%, rgba(7,12,24,.12));
+  text-shadow: 0 2px 6px #05070d, 0 0 26px rgba(0,0,0,.92);
+}
+#tv.showcase .card h2 {
+  font: 700 clamp(2.2rem, 4.9vw, 5.5rem)/1.06 var(--title);
+  color: #fff1cd;
+  text-shadow: 0 2px 5px #03060d, 0 0 20px rgba(255,182,61,.19);
+}
+#tv.showcase .card p { color: #fff7ea; font-weight: 650; font-size: clamp(1.1rem, 1.75vw, 1.8rem); }
+#tv.showcase #nowTitle { font-weight: 750; color: #fff0c7; font-size: 1.1em; }
+#tv.showcase .subs { font-weight: 700; color: #fffdf6; text-shadow: 0 2px 4px #000, 0 0 4px #000, 0 0 18px rgba(0,0,0,.95); }
+@media (max-aspect-ratio: 4/5) {
+  #tv.showcase .card h2 { font-size: clamp(2.2rem, 9.5vw, 4.3rem); }
+}
+@media (max-height: 480px) {
+  #tv.showcase .card { padding: .8rem 1rem; }
+  #tv.showcase .card h2 { font-size: clamp(2rem, 4.25vw, 3.2rem); }
+}

@@ -1,5 +1,5 @@
 // Fader TV Spectrum: pasa las canciones una tras otra, con su escena, su espectro y su letra.
-import { createStage, loadImage, BARS } from "./scene.js";
+import { createStage, loadImage, BARS } from "./scene.js?v=safe-frame-1";
 
 const $ = id => document.getElementById(id);
 const tv = $("tv"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -288,6 +288,7 @@ function showClip(song) {
   clip = song.video ? deck().el : null;
   decks.forEach(d => d.el.classList.toggle("on", d.el === clip));
   tv.classList.toggle("clip", !!clip);
+  tv.classList.toggle("showcase", !!song.sceneSequence && !clip);
   tv.classList.toggle("silk", !!song.spectrum && !song.side);
   tv.classList.toggle("side", !!song.side);
   tv.classList.toggle("low", !!song.low);
@@ -405,7 +406,8 @@ function setScene(name) {
   sceneName = name; seed = (list[at] * .618) % 1;
   const s = scenes[name];
   $("scene").style.backgroundImage = `url("escenas/${s.image}")`;
-  $("scene").style.backgroundPosition = `${s.focus[0] * 60}% 30%`;
+  $("scene").classList.toggle("safe-frame", !!s.safeFrame);
+  $("scene").style.backgroundPosition = s.safeFrame ? "center" : `${s.focus[0] * 60}% 30%`;
   sceneReady = (stage ? stage.show(s, "escenas/") : loadImage("escenas/" + s.image)).then(() => { if (!frameId) draw(); run(); }).catch(() => { stage = null; canvas.remove(); });
 }
 function draw(dt = 0) {
@@ -454,7 +456,7 @@ let cardTimer = 0, toastTimer = 0;
 function showCard() {
   clearTimeout(cardTimer);
   $("card").classList.add("on");
-  cardTimer = setTimeout(hideCard, 7000);
+  cardTimer = setTimeout(hideCard, now()?.sceneSequence ? 14000 : 7000);
 }
 function hideCard() { clearTimeout(cardTimer); $("card").classList.remove("on"); }
 function toast(text, ms = 2200) {

@@ -95,6 +95,16 @@ void main() {
   vec3 o = s * tint * glint * (1. - m.g) + s * m.g * lamp * glint;
 #endif
   o += vec3(1., .62, .28) * m.b * (lamp - .75) * .55;
+  // En las escenas de encuadre seguro, integra el espacio sobrante con un
+  // degradado del color del borde de la propia ilustración.
+  float outside = max(max(-v.x, v.x - 1.), max(-v.y, v.y - 1.));
+  if (outside > 0.) {
+    vec2 edge = clamp(v, vec2(.015), vec2(.985));
+    vec3 fill = (texture2D(img, edge).rgb +
+                 texture2D(img, clamp(edge + vec2(.018, .025), vec2(0.), vec2(1.))).rgb +
+                 texture2D(img, clamp(edge - vec2(.018, .025), vec2(0.), vec2(1.))).rgb) / 3.;
+    o = mix(o, mix(fill * .35, vec3(.025, .04, .075), smoothstep(.015, .18, outside)), smoothstep(0., .045, outside));
+  }
   // Bordes y piso más oscuros, como en el cine: ahí van el espectro y los subtítulos.
   vec2 e = scr - .5;
   o *= (1. - .55 * smoothstep(.5, 1., scr.y)) * (1. - .5 * dot(e, e));
@@ -224,7 +234,13 @@ export function boltAt(time) {
 // Cámara: qué parte de la imagen se ve. Llena la pantalla sin deformar y se mueve muy despacio
 // entre los personajes y el paisaje, así en un celular parado también se ve la escena entera.
 const RATIO = 1672 / 941;
-export function cameraAt(time, ratio, [from, to], seed = 0) {
+export function cameraAt(time, ratio, [from, to], seed = 0, safeFrame = false) {
+  // Las ilustraciones de cuerpo entero mantienen todos sus bordes visibles.
+  // El espacio restante se integra con el fondo; nunca se corta una cabeza.
+  if (safeFrame) {
+    const w = Math.max(1, ratio / RATIO), h = Math.max(1, RATIO / ratio);
+    return [(1 - w) / 2, (1 - h) / 2, w, h];
+  }
   const zoom = 1.045 + .03 * Math.sin(time / 19 + seed * 6);
   const w = Math.min(1, ratio / RATIO) / zoom, h = Math.min(1, RATIO / ratio) / zoom;
   const keep = x => Math.min(1 - w / 2, Math.max(w / 2, x)), k = .5 - .5 * Math.cos(time / 13);
@@ -294,7 +310,7 @@ export function createStage(canvas) {
     draw({ time, progress, bass, bars, peaks, box, seed, tones }) {
       if (!scene) return;
       const { back, fall, count } = scene, l = lightAt(scene.light, progress);
-      const cam = cameraAt(time, canvas.width / canvas.height, scene.focus, seed);
+      const cam = cameraAt(time, canvas.width / canvas.height, scene.focus, seed, scene.safeFrame);
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.useProgram(back.prog);
       gl.uniform3fv(back.u.tint, l.tint);
