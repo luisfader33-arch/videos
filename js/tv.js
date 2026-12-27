@@ -135,6 +135,7 @@ async function change(to, { soft = false } = {}) {
   const mine = ++turn, old = deck();
   changing = true; at = (to + list.length) % list.length;
   const song = now(), next = decks[1 - live];
+  syncVisualClip(null, 0);
   hideCard(); lines = null; showLine(); paintGuide();
   $("curtain").classList.add("on");
   const loaded = cue(next, song), shown = wait(soft ? 900 : 550);
@@ -157,6 +158,7 @@ async function change(to, { soft = false } = {}) {
   fade(old.gain, 0, .4);
   setTimeout(() => { if (mine === turn) { old.el.pause(); cueNext(); } }, 450);
   showClip(song);
+  syncVisualClip(song.visualClip, next.el.currentTime);
   setScene(sceneAt(song, next.el.currentTime));
   for (const cut of song.sceneSequence || []) {
     const s = scenes[cut.scene];
@@ -191,6 +193,7 @@ function tick() {
     const name = sceneAt(now(), currentTime);
     if (name !== sceneName && scenes[name]) setScene(name);
   }
+  syncVisualClip(now().visualClip, currentTime);
   paintTime();
 }
 function setPlaying(on) {
@@ -209,7 +212,7 @@ function play() {
   deck().el.play().catch(e => { if (e.name !== "AbortError") setPlaying(false); });
   run();
 }
-function pause() { setPlaying(false); decks.forEach(d => d.el.pause()); }
+function pause() { setPlaying(false); decks.forEach(d => d.el.pause()); visualClip?.pause(); }
 
 function setVolume(v, mute = false) {
   volume = v; muted = mute;
@@ -284,7 +287,34 @@ function measure() { // los mismos lugares que en tv.css
 }
 // Videoclip: se ve la bandeja que suena, y el espectro va en un lienzo aparte, encima del video.
 const flat = $("bars").getContext("2d"), glow = $("glow").getContext("2d");
-let clip = null;
+let clip = null, visualClip = null;
+function syncVisualClip(segment, songTime) {
+  if (!segment) {
+    visualClip?.pause();
+    if (visualClip) visualClip.hidden = true;
+    return;
+  }
+  if (!visualClip) {
+    visualClip = document.createElement("video");
+    visualClip.muted = true;
+    visualClip.playsInline = true;
+    visualClip.preload = "auto";
+    visualClip.hidden = true;
+    visualClip.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#101522;pointer-events:none";
+    $("scene").after(visualClip);
+  }
+  if (visualClip.getAttribute("src") !== segment.src) visualClip.src = segment.src;
+  const time = songTime - segment.at;
+  const visible = time >= 0 && time < segment.seconds && visualClip.readyState >= 2 && !visualClip.error;
+  visualClip.hidden = !visible;
+  if (!visible) {
+    visualClip.pause();
+    return;
+  }
+  if (Math.abs(visualClip.currentTime - time) > 0.35) visualClip.currentTime = time;
+  if (playing && visualClip.paused) visualClip.play().catch(() => { visualClip.hidden = true; });
+  if (!playing) visualClip.pause();
+}
 function showClip(song) {
   clip = song.video ? deck().el : null;
   decks.forEach(d => d.el.classList.toggle("on", d.el === clip));
