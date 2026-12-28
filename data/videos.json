@@ -231,5 +231,22 @@
     "gain": 0.871,
     "in": 0,
     "out": 164
+  },
+  {
+    "title": "Dieci minuti",
+    "album": {
+      "title": "Maschera di Venezia",
+      "lang": "it",
+      "author": "Luis Fader"
+    },
+    "video": "clips/dieci-minuti.mp4",
+    "whole": true,
+    "fixed": true,
+    "embeddedSpectrum": true,
+    "scene": "luna",
+    "seconds": 189,
+    "gain": 0.851,
+    "out": 189,
+    "subs": null
   }
 ]
