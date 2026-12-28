@@ -2,6 +2,7 @@ import { createRainEffects } from "./lluvia-effects.js?v=1";
 import { videoSource } from "./stretta-hd.js";
 // Fader TV Spectrum: pasa las canciones una tras otra, con su escena, su espectro y su letra.
 import { createStage, loadImage, BARS, WAVES, WAVE_LIFE } from "./scene.js?v=viento-1";
+import { createViews } from "./vistas.js?v=1";
 
 const $ = id => document.getElementById(id);
 const tv = $("tv"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -167,6 +168,7 @@ async function change(to, { soft = false } = {}) {
   $("card").classList.toggle("left", !song.video && scenes[song.scene].card === "left");
   loadSubs(song);
   paintSong();
+  views.start(song, discs[song.disc]);
   await Promise.race([Promise.all([sceneReady, wait(soft ? 1100 : 750)]), wait(7000)]);
   if (mine !== turn) return;
   changing = false;
@@ -195,6 +197,7 @@ function tick() {
     if (name !== sceneName && scenes[name]) setScene(name);
   }
   syncVisualClip(now().visualClip, currentTime);
+  if (deck().song === now()) views.tick(currentTime);
   paintTime();
 }
 function setPlaying(on) {
@@ -563,6 +566,7 @@ function paintSong() {
     artwork: [{ src: new URL("escenas/" + scenes[s.scene].image, location.href).href, type: "image/webp" }] });
   paintSubs(); paintTime(); paintGuide();
 }
+const views = createViews(text => { $("nowViews").textContent = $("gViews").textContent = text; });
 function paintTime() {
   const t = deck()?.el.currentTime || 0, all = length(), p = `scaleX(${Math.min(1, t / all)})`;
   $("nowTime").textContent = `${mmss(t)} / ${mmss(all)}`;
