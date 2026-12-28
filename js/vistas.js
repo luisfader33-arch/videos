@@ -27,10 +27,7 @@ export function createViews(show) {
       if (k === key) paint();
     } catch {}
   }
-  const paint = () => {
-    const n = known.get(key);
-    show(n ? `${n.toLocaleString("es")} ${n === 1 ? "vista" : "vistas"}` : "");
-  };
+  const paint = () => show(known.get(key) || 0);
   return {
     start(song, disc) { // empieza un tema
       key = viewKey(song, disc); seen = 0; last = song.in || 0; counted = false;
