@@ -256,7 +256,7 @@
       "lang": "sr",
       "author": "Роберт Фадер"
     },
-    "video": "clips/beg-za-mnoj.mp4?v=2",
+    "video": "clips/beg-za-mnoj.mp4?v=3",
     "whole": true,
     "titled": true,
     "hush": [
@@ -265,7 +265,7 @@
     ],
     "scene": "dikij-neon",
     "seconds": 170,
-    "gain": 0.543,
+    "gain": 0.842,
     "out": 169.5,
     "subs": "clip-beg-za-mnoj.json"
   },
