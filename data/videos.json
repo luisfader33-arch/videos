@@ -268,5 +268,33 @@
     "gain": 0.543,
     "out": 169.5,
     "subs": null
+  },
+  {
+    "title": "Gondola senza gondoliere",
+    "src": "https://luisfader.github.io/luisfadermusica/audio/venecianskaya-maska/02-gondola-senza-gondoliere.mp3",
+    "album": {
+      "title": "Maschera di Venezia",
+      "lang": "it",
+      "author": "Luis Fader"
+    },
+    "video": "clips/gondola-senza-gondoliere.mp4",
+    "fixed": true,
+    "whole": true,
+    "scene": "luna",
+    "spectrum": [
+      "#93a0f7",
+      "#c3cbff",
+      "#f6f4ff"
+    ],
+    "seconds": 236,
+    "gain": 1,
+    "out": 236.42,
+    "subs": null,
+    "fullHD": {
+      "mime": "video/mp4; codecs=\"avc1.640028, mp4a.40.2\"",
+      "count": 12,
+      "prefix": "clips/gondola-hd-",
+      "duration": 236.416667
+    }
   }
 ]
