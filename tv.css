@@ -128,6 +128,8 @@ svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.8; strok
 .now { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: .55rem; }
 #nowTitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 550; }
 .time { color: var(--soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#nowViews { margin-left: auto; }
+.views:empty { display: none; }
 .line { height: 3px; border-radius: 3px; background: var(--hair); overflow: hidden; }
 .line i { display: block; height: 100%; background: linear-gradient(90deg, var(--amber), var(--rose)); transform-origin: 0 0; transform: scaleX(0); }
 .buttons { display: flex; align-items: center; gap: .35rem; margin: .5rem -.6rem 0; }
@@ -166,6 +168,7 @@ input::-moz-range-thumb { width: 9px; height: 20px; border: 0; border-radius: 3p
 .guide h3 { font-weight: 600; font-size: 1rem; color: var(--amber); margin-bottom: .4rem; }
 .g-title { font: 400 2.1rem/1.1 var(--title); text-wrap: balance; }
 .g-sub { color: var(--soft); margin: .4rem 0 .9rem; }
+.g-sub.views { margin-top: -.6rem; }
 .guide li button, #gDiscs > button { display: grid; width: calc(100% + 1.4rem); margin: 0 -.7rem; padding: .55rem .7rem; border-radius: .6rem; text-align: left; align-items: baseline; column-gap: .9rem; min-height: 44px; }
 .guide li button { grid-template-columns: 3.1rem 1fr; }
 .guide li time { color: var(--soft); font-variant-numeric: tabular-nums; }
