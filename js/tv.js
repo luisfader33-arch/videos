@@ -1,6 +1,6 @@
 import { createRainEffects } from "./lluvia-effects.js?v=1";
 import { videoSource } from "./stretta-hd.js";
-// Fader TV Spectrum: pasa las canciones una tras otra, con su escena, su espectro y su letra.
+// Fader Tv Spectrum: pasa las canciones una tras otra, con su escena, su espectro y su letra.
 import { createStage, loadImage, BARS, WAVES, WAVE_LIFE } from "./scene.js?v=viento-1";
 import { createViews } from "./vistas.js?v=2";
 import { LANGS, firstLang, setLang, t, counted, hour, say, label } from "./idioma.js?v=1";
