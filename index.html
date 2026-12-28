@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Commissioner:wght@400..700&family=Forum&display=swap">
-<link rel="stylesheet" href="tv.css?v=vistas-1">
+<link rel="stylesheet" href="tv.css?v=idiomas-1">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -78,9 +78,10 @@
   <section id="start" class="start">
     <div>
       <h1><svg aria-hidden="true"><use href="#mark"/></svg><span class="wordmark">Fader TV</span> <span class="spectrum">Spectrum</span></h1>
-      <p>Un canal que pasa solo videos musicales, sin parar.</p>
-      <button id="power" type="button"><svg aria-hidden="true"><use href="#i-power"/></svg>Encender</button>
+      <p data-t="tagline">Un canal que pasa solo videos musicales, sin parar.</p>
+      <button id="power" type="button"><svg aria-hidden="true"><use href="#i-power"/></svg><span data-t="power">Encender</span></button>
       <p id="startNote" class="note" role="alert"></p>
+      <div class="langs" role="group" aria-label="Idioma" data-t-label="language"></div>
     </div>
   </section>
 
@@ -90,29 +91,30 @@
     <div class="now"><span id="nowTitle"></span><span id="nowViews" class="time views"></span><span id="nowTime" class="time"></span></div>
     <div class="line" aria-hidden="true"><i id="line"></i></div>
     <div class="buttons">
-      <button type="button" data-do="prev" aria-label="Anterior" title="Anterior"><svg><use href="#i-prev"/></svg></button>
-      <button type="button" data-do="play" class="big" aria-label="Pausar" title="Pausar"><svg><use href="#i-pause"/></svg></button>
-      <button type="button" data-do="next" aria-label="Siguiente" title="Siguiente"><svg><use href="#i-next"/></svg></button>
+      <button type="button" data-do="prev" aria-label="Anterior" title="Anterior" data-t-label="prev"><svg><use href="#i-prev"/></svg></button>
+      <button type="button" data-do="play" class="big" aria-label="Pausar" title="Pausar" data-t-label="pause"><svg><use href="#i-pause"/></svg></button>
+      <button type="button" data-do="next" aria-label="Siguiente" title="Siguiente" data-t-label="next"><svg><use href="#i-next"/></svg></button>
       <span class="gap"></span>
       <div class="volume">
-        <button type="button" data-do="mute" aria-label="Silenciar" title="Silenciar"><svg><use href="#i-sound"/></svg></button>
-        <input id="volume" type="range" min="0" max="100" value="100" aria-label="Volumen">
+        <button type="button" data-do="mute" aria-label="Silenciar" title="Silenciar" data-t-label="mute"><svg><use href="#i-sound"/></svg></button>
+        <input id="volume" type="range" min="0" max="100" value="100" aria-label="Volumen" data-t-label="volume">
       </div>
-      <button type="button" data-do="subs" aria-label="Subtítulos" title="Subtítulos"><svg><use href="#i-subs"/></svg></button>
-      <button type="button" data-do="full" aria-label="Pantalla completa" title="Pantalla completa"><svg><use href="#i-full"/></svg></button>
-      <button type="button" data-do="guide" class="text" aria-expanded="false" aria-controls="guide"><svg><use href="#i-guide"/></svg><span>Guía</span></button>
+      <button type="button" data-do="subs" aria-label="Subtítulos" title="Subtítulos" data-t-label="subs"><svg><use href="#i-subs"/></svg></button>
+      <button type="button" data-do="full" aria-label="Pantalla completa" title="Pantalla completa" data-t-label="full"><svg><use href="#i-full"/></svg></button>
+      <button type="button" data-do="guide" class="text" aria-expanded="false" aria-controls="guide"><svg><use href="#i-guide"/></svg><span data-t="guide">Guía</span></button>
     </div>
   </div>
 
-  <aside id="guide" class="guide" aria-label="Guía" inert>
-    <header><h2>Guía</h2><button type="button" class="close" data-do="guide" aria-label="Cerrar la guía"><svg><use href="#i-close"/></svg></button></header>
+  <aside id="guide" class="guide" aria-label="Guía" data-t-label="guide" inert>
+    <header><h2 data-t="guide">Guía</h2><button type="button" class="close" data-do="guide" aria-label="Cerrar la guía" data-t-label="closeGuide"><svg><use href="#i-close"/></svg></button></header>
     <div class="scroll">
-      <section class="g-now"><h3>Ahora</h3><p id="gTitle" class="g-title"></p><p id="gDisc" class="g-sub"></p><p id="gViews" class="g-sub views"></p><div class="line" aria-hidden="true"><i id="gLine"></i></div></section>
-      <section><h3>Después</h3><ol id="gNext"></ol></section>
-      <section><h3>Qué querés ver</h3><div id="gDiscs"></div></section>
+      <div class="langs" role="group" aria-label="Idioma" data-t-label="language"></div>
+      <section class="g-now"><h3 data-t="now">Ahora</h3><p id="gTitle" class="g-title"></p><p id="gDisc" class="g-sub"></p><p id="gViews" class="g-sub views"></p><div class="line" aria-hidden="true"><i id="gLine"></i></div></section>
+      <section><h3 data-t="later">Después</h3><ol id="gNext"></ol></section>
+      <section><h3 data-t="pick">Qué querés ver</h3><div id="gDiscs"></div></section>
     </div>
   </aside>
 </main>
-<script type="module" src="js/tv.js?v=encender-1"></script>
+<script type="module" src="js/tv.js?v=idiomas-1"></script>
 </body>
 </html>

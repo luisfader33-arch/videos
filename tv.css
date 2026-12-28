@@ -122,12 +122,19 @@ svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.8; strok
 #power:hover { background: #fff; }
 #power svg { width: 1.7rem; height: 1.7rem; }
 
+/* Idioma: en la pantalla de encendido y arriba en la guía */
+.langs { display: flex; flex-wrap: wrap; gap: .2rem; margin-left: -.8rem; }
+.langs button { min-height: 44px; padding: 0 .8rem; border-radius: 99rem; color: var(--soft); }
+.langs button[aria-pressed=true] { color: var(--ivory); background: var(--hair); font-weight: 600; }
+@media (hover: hover) { .langs button:hover { color: var(--ivory); } }
+.guide .langs { margin: 0 0 1.4rem -.1rem; }
+
 /* Controles */
 .bar { position: absolute; inset: auto 0 0; padding: 5rem var(--x) max(1.1rem, env(safe-area-inset-bottom)); background: linear-gradient(to top, rgba(7, 6, 10, .82), transparent); transition: opacity .35s; }
 .bar[inert] { opacity: 0; }
 .now { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: .55rem; }
 #nowTitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 550; }
-.time { color: var(--soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.time { flex: none; color: var(--soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
 #nowViews { margin-left: auto; }
 .views:empty { display: none; }
 .line { height: 3px; border-radius: 3px; background: var(--hair); overflow: hidden; }

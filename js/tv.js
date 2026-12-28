@@ -2,7 +2,8 @@ import { createRainEffects } from "./lluvia-effects.js?v=1";
 import { videoSource } from "./stretta-hd.js";
 // Fader TV Spectrum: pasa las canciones una tras otra, con su escena, su espectro y su letra.
 import { createStage, loadImage, BARS, WAVES, WAVE_LIFE } from "./scene.js?v=viento-1";
-import { createViews } from "./vistas.js?v=1";
+import { createViews } from "./vistas.js?v=2";
+import { LANGS, firstLang, setLang, t, counted, hour, say, label } from "./idioma.js?v=1";
 
 const $ = id => document.getElementById(id);
 const tv = $("tv"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -45,7 +46,7 @@ const ready = (async () => {
   setScene(now().scene);
   fillDiscs();
 })();
-ready.catch(() => { $("startNote").textContent = "No se pudo cargar el canal. Revisá la conexión y volvé a tocar Encender."; });
+ready.catch(() => { say($("startNote"), "loadError"); });
 
 // Mezcla todo sin repetir el mismo fondo dos veces seguidas.
 function orderFor(what) {
@@ -180,7 +181,7 @@ function skipBroken() {
   syncVisualClip(null, 0);
   if (++failed < 4) return change(at + 1);
   failed = 0; changing = false; setPlaying(false);
-  toast("No se pudo cargar la música. Revisá la conexión y tocá reproducir.", 8000);
+  toast(t("musicError"), 8000);
 }
 function cueNext() {
   if (list.length > 1) cue(decks[1 - live], songs[list[(at + 1) % list.length]]);
@@ -202,8 +203,8 @@ function tick() {
 }
 function setPlaying(on) {
   playing = on;
-  const b = document.querySelector("[data-do=play]"), name = on ? "Pausar" : "Reproducir";
-  b.setAttribute("aria-label", name); b.title = name;
+  const b = document.querySelector("[data-do=play]");
+  label(b, on ? "pause" : "play");
   b.querySelector("use").setAttribute("href", on ? "#i-pause" : "#i-play");
   if ("mediaSession" in navigator) navigator.mediaSession.playbackState = on ? "playing" : "paused";
   keepAwake();
@@ -224,8 +225,8 @@ function setVolume(v, mute = false) {
   if (master) master.gain.setTargetAtTime(real * real, ctx.currentTime, .03); // curva pareja para el oído
   $("volume").value = real * 100;
   $("volume").style.setProperty("--v", real * 100 + "%");
-  const b = document.querySelector("[data-do=mute]"), name = real ? "Silenciar" : "Activar sonido";
-  b.setAttribute("aria-label", name); b.title = name;
+  const b = document.querySelector("[data-do=mute]");
+  label(b, real ? "mute" : "unmute");
   b.querySelector("use").setAttribute("href", real ? "#i-sound" : "#i-muted");
   if (!mute) saved.set("volume", v);
 }
@@ -259,7 +260,7 @@ function paintSubs() {
   const b = document.querySelector("[data-do=subs]");
   b.setAttribute("aria-pressed", subsOn);
   b.classList.toggle("none", !now().subs);
-  b.title = now().fixed ? "La letra ya viene en el video" : !now().subs ? "Este tema no tiene subtítulos" : subsOn ? "Quitar subtítulos" : "Poner subtítulos";
+  b.title = t(now().fixed ? "subsInVideo" : !now().subs ? "subsNone" : subsOn ? "subsHide" : "subsShow");
 }
 
 // ── Escena y espectro ──────────────────────────────────────────────────────
@@ -566,7 +567,9 @@ function paintSong() {
     artwork: [{ src: new URL("escenas/" + scenes[s.scene].image, location.href).href, type: "image/webp" }] });
   paintSubs(); paintTime(); paintGuide();
 }
-const views = createViews(text => { $("nowViews").textContent = $("gViews").textContent = text; });
+let viewCount = 0;
+const paintViews = () => { $("nowViews").textContent = $("gViews").textContent = viewCount ? counted(viewCount, "views") : ""; };
+const views = createViews(n => { viewCount = n; paintViews(); });
 function paintTime() {
   const t = deck()?.el.currentTime || 0, all = length(), p = `scaleX(${Math.min(1, t / all)})`;
   $("nowTime").textContent = `${mmss(t)} / ${mmss(all)}`;
@@ -576,14 +579,14 @@ function paintTime() {
 // ── Guía ───────────────────────────────────────────────────────────────────
 const guideOpen = () => $("guide").classList.contains("on");
 function fillDiscs() {
-  const item = (key, name, count, lang, what = "tema") => {
+  const item = (key, name, count, lang, what = "tracks") => {
     const b = document.createElement("button"), n = document.createElement("b"), c = document.createElement("small");
     b.type = "button"; b.dataset.channel = key;
-    put(n, name, lang); c.textContent = `${count} ${what}${count === 1 ? "" : "s"}`;
+    put(n, name, lang); c.textContent = counted(count, what);
     b.append(n, c); return b;
   };
   const clips = songs.filter(s => s.video).length;
-  $("gDiscs").replaceChildren(item("mix", "Todo mezclado", songs.length), ...(clips ? [item("clips", "Videoclips", clips, "", "video")] : []), ...discs.map((d, i) => item(i, d.title, songs.filter(s => s.disc === i).length, d.lang)));
+  $("gDiscs").replaceChildren(item("mix", t("mix"), songs.length), ...(clips ? [item("clips", t("clips"), clips, "", "videos")] : []), ...discs.map((d, i) => item(i, d.title, songs.filter(s => s.disc === i).length, d.lang)));
 }
 function paintGuide() {
   if (!guideOpen()) return;
@@ -592,20 +595,20 @@ function paintGuide() {
   document.querySelectorAll("[data-channel]").forEach(b => b.setAttribute("aria-pressed", b.dataset.channel === String(channel)));
   let when = Date.now() + (length() - (changing ? 0 : deck()?.el.currentTime || 0)) * 1000;
   const row = (i, lead, disc) => {
-    const n = songs[list[i]], li = document.createElement("li"), b = document.createElement("button"), t = document.createElement("time"), name = document.createElement("b");
+    const n = songs[list[i]], li = document.createElement("li"), b = document.createElement("button"), time = document.createElement("time"), name = document.createElement("b");
     b.type = "button"; b.dataset.at = i;
     if (i === at) b.setAttribute("aria-current", "true");
-    t.textContent = lead; put(name, n.title, discs[n.disc].lang);
-    b.append(t, name);
-    const sub = [disc && discs[n.disc].title, n.video && channel !== "clips" && "Videoclip"].filter(Boolean).join(" · ");
+    time.textContent = lead; put(name, n.title, discs[n.disc].lang);
+    b.append(time, name);
+    const sub = [disc && discs[n.disc].title, n.video && channel !== "clips" && t("clip")].filter(Boolean).join(" · ");
     if (sub) { const d = document.createElement("small"); put(d, sub); b.append(d); }
     li.append(b); return li;
   };
   $("gNext").replaceChildren(...Array.from({ length: Math.min(5, list.length - 1) }, (_, k) => {
     const i = (at + 1 + k) % list.length, n = songs[list[i]];
-    const hour = new Date(when).toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+    const starts = hour(when);
     when += (n.out || n.seconds) * 1000;
-    return row(i, hour, channel === "mix" || channel === "clips");
+    return row(i, starts, channel === "mix" || channel === "clips");
   }));
   // El disco elegido se abre con todos sus temas.
   document.querySelector("#gDiscs ol")?.remove();
@@ -626,8 +629,22 @@ function tune(what) {
   channel = what; list = orderFor(what);
   if (!playing) setPlaying(true);
   change(0);
-  toast(what === "mix" ? "Todo mezclado" : what === "clips" ? "Videoclips" : discs[what].title);
+  toast(what === "mix" || what === "clips" ? t(what) : discs[what].title);
 }
+
+// ── Idioma ─────────────────────────────────────────────────────────────────
+// Se elige en la pantalla de encendido o arriba en la guía, y queda guardado.
+for (const box of document.querySelectorAll(".langs")) box.append(...Object.entries(LANGS).map(([code, name]) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.dataset.lang = code; put(b, name, code);
+  b.addEventListener("click", () => { saved.set("lang", code); speak(code); });
+  return b;
+}));
+function speak(code) {
+  setLang(code); paintViews();
+  if (list.length) { fillDiscs(); paintSubs(); paintGuide(); }
+}
+speak(firstLang(saved.get("lang", null)));
 
 // ── Controles ──────────────────────────────────────────────────────────────
 let idleTimer = 0;
@@ -664,18 +681,18 @@ const actions = {
   subs: () => {
     subsOn = !subsOn; saved.set("subs", subsOn);
     paintSubs(); showLine();
-    toast(!subsOn ? now().fixed ? "Sin subtítulos (en este tema, la letra es parte del video)" : "Sin subtítulos" : now().subs ? "Con subtítulos" : now().fixed ? "Con subtítulos (en este tema, la letra ya viene en el video)" : "Con subtítulos (este tema no tiene)");
+    toast(t(!subsOn ? now().fixed ? "subsOffFixed" : "subsOff" : now().subs ? "subsOn" : now().fixed ? "subsOnFixed" : "subsOnNone"));
   },
   full: async () => {
     try { await (fullEl() ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : goFull.call(document.documentElement)); }
-    catch { toast("Este navegador no permite la pantalla completa acá"); }
+    catch { toast(t("noFull")); }
   },
   guide: () => toggleGuide(),
 };
 for (const e of ["fullscreenchange", "webkitfullscreenchange"]) document.addEventListener(e, () => {
   const b = document.querySelector("[data-do=full]"), on = !!fullEl();
   b.querySelector("use").setAttribute("href", on ? "#i-unfull" : "#i-full");
-  b.setAttribute("aria-label", b.title = on ? "Salir de pantalla completa" : "Pantalla completa");
+  label(b, on ? "unfull" : "full");
 });
 $("volume").addEventListener("input", e => { setVolume(e.target.value / 100); wake(); });
 
