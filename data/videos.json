@@ -248,5 +248,25 @@
     "gain": 0.851,
     "out": 189,
     "subs": null
+  },
+  {
+    "title": "Бег за мној",
+    "album": {
+      "title": "Дикий час",
+      "lang": "sr",
+      "author": "Роберт Фадер"
+    },
+    "video": "clips/beg-za-mnoj.mp4",
+    "whole": true,
+    "titled": true,
+    "hush": [
+      0,
+      5.4
+    ],
+    "scene": "dikij-neon",
+    "seconds": 170,
+    "gain": 0.543,
+    "out": 169.5,
+    "subs": null
   }
 ]
