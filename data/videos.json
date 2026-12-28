@@ -216,5 +216,20 @@
     "gain": 0.89,
     "out": 221.5,
     "subs": null
+  },
+  {
+    "src": "https://luisfader.github.io/mascheradivenezia/audio/07-amore-lunare.mp3",
+    "video": "clips/amore-lunare.mp4",
+    "whole": true,
+    "spectrum": [
+      "#93a0f7",
+      "#c3cbff",
+      "#f6f4ff"
+    ],
+    "subs": "clip-amore-lunare.json",
+    "seconds": 164,
+    "gain": 0.871,
+    "in": 0,
+    "out": 164
   }
 ]
