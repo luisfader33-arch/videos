@@ -136,7 +136,6 @@ async function change(to, { soft = false } = {}) {
   const mine = ++turn, old = deck();
   changing = true; at = (to + list.length) % list.length;
   const song = now(), next = decks[1 - live];
-  syncVisualClip(null, 0);
   hideCard(); lines = null; showLine(); paintGuide();
   $("curtain").classList.add("on");
   const loaded = cue(next, song), shown = wait(soft ? 900 : 550);
@@ -176,6 +175,7 @@ async function change(to, { soft = false } = {}) {
 }
 // Una canción que no carga se saltea; si fallan varias seguidas, es la conexión.
 function skipBroken() {
+  syncVisualClip(null, 0);
   if (++failed < 4) return change(at + 1);
   failed = 0; changing = false; setPlaying(false);
   toast("No se pudo cargar la música. Revisá la conexión y tocá reproducir.", 8000);
@@ -288,14 +288,13 @@ function measure() { // los mismos lugares que en tv.css
 }
 // Videoclip: se ve la bandeja que suena, y el espectro va en un lienzo aparte, encima del video.
 const flat = $("bars").getContext("2d"), glow = $("glow").getContext("2d");
-let clip = null, visualClip = null;
+let clip = null, visualClip = null, cover = 0, front = false; // `cover` es cuánto tapa el inserto al fondo, de 0 a 1; `front`, si la canción lleva insertos
+// Insertos: tramos de un video mudo que se ven en vez del fondo, atados al tiempo de la canción. De cada uno,
+// `at` es el segundo de la canción en que entra, `from` dónde empieza en el video y `seconds` cuánto dura.
+const CUT_FADE = .5;
 function syncVisualClip(segment, songTime) {
-  if (!segment) {
-    visualClip?.pause();
-    if (visualClip) visualClip.hidden = true;
-    return;
-  }
-  if (!visualClip) {
+  const cut = segment?.cuts.find(c => songTime >= c.at && songTime < c.at + c.seconds);
+  if (segment && !visualClip) {
     visualClip = document.createElement("video");
     visualClip.muted = true;
     visualClip.playsInline = true;
@@ -304,22 +303,31 @@ function syncVisualClip(segment, songTime) {
     visualClip.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#101522;pointer-events:none";
     $("scene").after(visualClip);
   }
-  if (visualClip.getAttribute("src") !== segment.src) visualClip.src = segment.src;
-  const time = songTime - segment.at;
-  const visible = time >= 0 && time < segment.seconds && visualClip.readyState >= 2 && !visualClip.error;
-  visualClip.hidden = !visible;
-  if (!visible) {
-    visualClip.pause();
-    return;
+  if (segment && visualClip.getAttribute("src") !== segment.src) visualClip.src = segment.src;
+  const loaded = visualClip?.readyState >= 1 && !visualClip.error;
+  const seek = (time, slack) => { if (loaded && !visualClip.seeking && Math.abs(visualClip.currentTime - time) > slack) visualClip.currentTime = time; };
+  let shown = 0;
+  if (cut) {
+    const time = songTime - cut.at;
+    seek(cut.from + time, .35);
+    if (visualClip.readyState >= 2 && !visualClip.error) shown = Math.max(.01, Math.min(1, time / CUT_FADE, (cut.seconds - time) / CUT_FADE));
+    if (playing && visualClip.paused) visualClip.play().catch(() => {});
+  } else {
+    const next = segment?.cuts.find(c => c.at > songTime);
+    if (next) seek(next.from, .05); // queda esperando en el cuadro con el que entra
   }
-  if (Math.abs(visualClip.currentTime - time) > 0.35) visualClip.currentTime = time;
-  if (playing && visualClip.paused) visualClip.play().catch(() => { visualClip.hidden = true; });
-  if (!playing) visualClip.pause();
+  if (visualClip && (!cut || !playing) && !visualClip.paused) visualClip.pause();
+  if (shown === cover) return;
+  cover = shown;
+  visualClip.hidden = !cover;
+  visualClip.style.opacity = cover || "";
 }
 function showClip(song) {
   clip = song.video ? deck().el : null;
   decks.forEach(d => d.el.classList.toggle("on", d.el === clip));
   tv.classList.toggle("clip", !!clip);
+  front = !clip && !!song.visualClip;
+  tv.classList.toggle("front", front);
   tv.classList.toggle("showcase", !!song.sceneSequence && !clip);
   tv.classList.toggle("silk", !!song.spectrum && !song.side);
   tv.classList.toggle("side", !!song.side);
@@ -340,6 +348,9 @@ function drawClip() {
   if (now().side) return drawThreads(now(), w, h);
   if (now().spectrum) return drawSilk(now().spectrum, w, h, now().low);
   hushed(now().hush);
+  drawBars(x0, step, y0, tall, h);
+}
+function drawBars(x0, step, y0, tall, h) {
   const [low, high, cap] = tones(), paint = flat.createLinearGradient(0, y0, 0, y0 - tall);
   paint.addColorStop(0, low); paint.addColorStop(1, high);
   flat.fillStyle = paint; flat.globalAlpha = .9 * veil;
@@ -347,6 +358,14 @@ function drawClip() {
   flat.fillStyle = cap; flat.globalAlpha = .95 * veil;
   const thick = Math.max(2, .0034 * h);
   for (let k = 0; k < BARS; k++) flat.fillRect(x0 + (k + .11) * step, y0 - .010 * h - peaks[k] * tall - thick / 2, step * .78, thick);
+}
+// En las canciones con insertos el espectro va en este lienzo: el video taparía el del fondo, y el acercamiento
+// de la cámara lo sacaría de la pantalla.
+function drawFront() {
+  const { width: w, height: h } = $("bars");
+  flat.clearRect(0, 0, w, h);
+  veil = 1;
+  drawBars(box[0] * w, box[2] * w / BARS, box[1] * h, box[3] * h, h);
 }
 // Espectro de seda: líneas suaves arriba de la imagen que ondulan y crecen con la música. Cada una
 // sigue una zona del sonido, de los graves a los agudos. Los colores, de oscuro a claro, vienen de videos.json.
@@ -475,9 +494,10 @@ const drawRain = createRainEffects($("scene"));
 function draw(dt = 0) {
   const song = now();
   const songTime = deck()?.el.currentTime || 0;
+  if (!changing && deck()?.song === song) syncVisualClip(song?.visualClip, songTime);
   const rainScene = song?.visualClip && !clip ? sceneName : null;
   const cut = rainScene ? song.sceneSequence?.find(entry => entry.scene === rainScene) : null;
-  drawRain(rainScene, songTime - (cut?.at || 0), clock, tv, !!visualClip && !visualClip.hidden);
+  drawRain(rainScene, songTime - (cut?.at || 0), clock, tv, cover === 1);
   let peak = 0;
   const alive = analyser && playing;
   if (alive) analyser.getByteFrequencyData(bins); else bins?.fill(0);
@@ -505,7 +525,8 @@ function draw(dt = 0) {
   const el = deck()?.el, bass = (bars[2] + bars[4] + bars[6] + bars[8]) / 4;
   if (baci && !still) lightKiss(el?.currentTime || 0);
   if (clip) drawClip();
-  else if (stage?.ready) stage.draw({ time: still ? 0 : clock, progress: el && now() ? el.currentTime / length() : 0, bass: still ? 0 : bass, bars, peaks, box, seed, tones: tones(), waves: now()?.waves && waves, calm: still });
+  else if (front) drawFront();
+  if (!clip && cover < 1 && stage?.ready) stage.draw({ time: still ? 0 : clock, progress: el && now() ? el.currentTime / length() : 0, bass: still ? 0 : bass, bars, peaks, box: front ? [box[0], 3, box[2], box[3]] : box, seed, tones: tones(), waves: now()?.waves && waves, calm: still });
   return peak > .004 || lift !== goal || waves.length > 0;
 }
 function frame(t) {
