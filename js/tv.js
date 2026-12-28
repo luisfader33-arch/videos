@@ -740,7 +740,7 @@ document.addEventListener("visibilitychange", () => {
 });
 
 $("power").addEventListener("click", async () => {
-  if (!songs.length) { try { await ready; } catch { return location.reload(); } }
+  if (!list.length) { try { await ready; } catch { return location.reload(); } }
   if (ctx) return;
   openAudio();
   setPlaying(true);
