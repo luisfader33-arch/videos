@@ -1,10 +1,9 @@
-/* Fader TV Spectrum. El video manda: todo lo demás aparece, dice lo suyo y se va. */
+/* Fader Tv Spectrum. El video manda: todo lo demás aparece, dice lo suyo y se va. */
 :root {
   --night: #07060a; --glass: rgba(12, 9, 16, .78); --ivory: #fff7ea; --soft: rgba(255, 247, 234, .72); --hair: rgba(255, 247, 234, .16);
   --amber: #ffcc73; --rose: #ff8cbf; --red: #ff3b30;
   --title: Forum, "Palatino Linotype", Palatino, Georgia, serif;
   --text: Commissioner, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
-  --mark: "Bricolage Grotesque", Commissioner, system-ui, sans-serif;
   --x: max(4vw, env(safe-area-inset-left), env(safe-area-inset-right));
   --floor: max(3.5vh, env(safe-area-inset-bottom)); /* aire debajo del espectro */
   --spec: 20vh;                                     /* alto del espectro */
@@ -18,8 +17,7 @@ ol { list-style: none; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; touch-action: manipulation; }
 :focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
 svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.bug, .faders, h1 svg { stroke: none; }
-.wordmark { font-family: var(--mark); font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+.bug, .faders, .logo, .name { stroke: none; }
 
 #tv { position: fixed; inset: 0; overflow: hidden; background: var(--night); }
 #tv.idle { cursor: none; }
@@ -52,7 +50,7 @@ svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.8; strok
 @media (min-aspect-ratio: 5/4) { #tv.side { --floor: 3vh; --spec: 2vh; } } /* sin barras abajo, la letra puede bajar */
 @media (max-aspect-ratio: 5/4) { #tv.side .card { left: 29vw; } } /* el título, al lado de las hebras */
 #probe { position: absolute; visibility: hidden; width: var(--spec); height: var(--floor); }
-.bug { position: absolute; top: max(4vh, env(safe-area-inset-top)); right: var(--x); width: 2.3rem; height: 2.3rem; opacity: .62; transition: opacity .6s; }
+.bug { position: absolute; top: max(4vh, env(safe-area-inset-top)); right: var(--x); width: 2.3rem; height: 2.3rem; opacity: .85; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .45)); transition: opacity .6s; }
 .off .bug { opacity: 0; }
 
 /* Piano de «Три ноты»: teclas de vidrio en el cielo, debajo del logo. Cada nota toma un color de la escena. */
@@ -91,16 +89,21 @@ svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.8; strok
 
 /* Cortina entre canciones: los faders del logo se acomodan en su lugar. */
 .curtain {
-  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 1.3rem;
-  background: radial-gradient(ellipse at 50% 50%, #33121a 0%, #140a12 45%, var(--night) 80%);
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: calc(var(--logo) * .19);
+  --logo: clamp(5.5rem, 9vw, 13rem); /* alto del logo */
+  background: radial-gradient(ellipse at 50% 50%, #232860 0%, #11132f 45%, var(--night) 80%);
   opacity: 0; visibility: hidden; transition: opacity .9s ease, visibility 0s .9s;
 }
 .curtain.on { opacity: 1; visibility: visible; transition: opacity .5s ease, visibility 0s; }
-.faders { width: clamp(4.5rem, 7.5vw, 11rem); }
-.curtain .wordmark { font-size: clamp(2.8rem, 5vw, 7.4rem); }
-.curtain.on .k1 { animation: k 1s .1s cubic-bezier(.3, 1.3, .5, 1) backwards; --y: 4px; }
-.curtain.on .k2 { animation: k 1.1s .2s cubic-bezier(.3, 1.3, .5, 1) backwards; --y: 11px; }
-.curtain.on .k3 { animation: k .9s .3s cubic-bezier(.3, 1.3, .5, 1) backwards; --y: -11px; }
+/* El símbolo apoya en el renglón de «Spectrum» y llega hasta arriba de «Fader». */
+.faders, .logo { flex: none; width: calc(var(--logo) * .852); height: calc(var(--logo) * .852); margin-bottom: calc(var(--logo) * .127); overflow: visible; }
+.name { flex: none; height: var(--logo); width: auto; color: #eff1fb; }
+.curtain.on [class^=k] { animation: k 1s cubic-bezier(.3, 1.3, .5, 1) backwards; }
+.curtain.on .k1 { animation-delay: .1s; --y: 9px; }
+.curtain.on .k2 { animation-delay: .2s; --y: 18px; }
+.curtain.on .k3 { animation-delay: .15s; --y: -9px; }
+.curtain.on .k4 { animation-delay: .3s; --y: 21px; }
+.curtain.on .k5 { animation-delay: .25s; --y: 13px; }
 @keyframes k { from { transform: translateY(var(--y)); } }
 
 /* Encendido */
@@ -109,10 +112,7 @@ svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.8; strok
   background: linear-gradient(to top, rgba(7, 6, 10, .92), rgba(7, 6, 10, .35) 60%, rgba(7, 6, 10, .2)); transition: opacity .5s, visibility 0s .5s;
 }
 #tv:not(.off) .start { opacity: 0; visibility: hidden; }
-.start h1 { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: center; column-gap: 1.2rem; font-size: clamp(3rem, 7vw, 9rem); }
-.start h1 svg { grid-row: span 2; width: 1.75em; height: 1.75em; }
-.start h1 .wordmark { align-self: end; }
-.spectrum { font-family: var(--title); line-height: .95; font-size: 1.02em; align-self: start; }
+.start h1 { --logo: clamp(6.5rem, 14vw, 18rem); display: flex; align-items: center; gap: calc(var(--logo) * .19); }
 .start p { margin: 1.4rem 0 1.8rem; font-size: 1.25rem; }
 .start .note { margin: 1rem 0 0; font-size: 1rem; min-height: 1.5em; }
 #power {
@@ -195,8 +195,8 @@ input::-moz-range-thumb { width: 9px; height: 20px; border: 0; border-radius: 3p
   .card, .card.left { left: var(--x); right: var(--x); bottom: calc(var(--floor) + var(--spec) + 17vh); }
   .card h2 { font-size: clamp(2.3rem, 10.5vw, 5rem); }
   .subs { font-size: clamp(1.25rem, 5.2vw, 2.6rem); }
-  .curtain { flex-direction: column; }
-  .start h1 { font-size: clamp(2.7rem, 13.5vw, 7rem); column-gap: .9rem; }
+  .curtain { --logo: min(19vw, 13rem); }
+  .start h1 { --logo: min(26vw, 16rem); }
 }
 @media (max-width: 600px) {
   .buttons { justify-content: space-between; gap: 0; }
@@ -215,7 +215,7 @@ input::-moz-range-thumb { width: 9px; height: 20px; border: 0; border-radius: 3p
   .card { bottom: calc(var(--floor) + var(--spec) + 19vh); }
   .bar { padding-top: 2.5rem; padding-bottom: max(.3rem, env(safe-area-inset-bottom)); }
   .buttons { margin-top: .1rem; }
-  .start h1 { font-size: 3rem; }
+  .start h1 { --logo: 6rem; }
   .start p { margin: .7rem 0 1rem; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01s !important; } }

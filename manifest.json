@@ -1,10 +1,13 @@
 {
-  "name": "Fader TV Spectrum",
-  "short_name": "Fader TV",
+  "name": "Fader Tv Spectrum",
+  "short_name": "Fader Tv Spectrum",
   "lang": "es",
   "start_url": "./",
   "display": "fullscreen",
   "background_color": "#07060a",
   "theme_color": "#07060a",
-  "icons": [{ "src": "icono.svg", "sizes": "any", "type": "image/svg+xml" }]
+  "icons": [
+    { "src": "icono.svg?v=3", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icono-512.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
 }

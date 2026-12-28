@@ -1,4 +1,4 @@
-# Fader TV Spectrum
+# Fader Tv Spectrum
 
 Un canal que pasa solo videos musicales con audiospectrum, sin parar: 165 canciones de 12 discos, con su fondo en movimiento y 111 con subtítulos.
 
