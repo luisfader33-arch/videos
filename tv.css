@@ -50,7 +50,7 @@ svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.8; strok
 @media (min-aspect-ratio: 5/4) { #tv.side { --floor: 3vh; --spec: 2vh; } } /* sin barras abajo, la letra puede bajar */
 @media (max-aspect-ratio: 5/4) { #tv.side .card { left: 29vw; } } /* el título, al lado de las hebras */
 #probe { position: absolute; visibility: hidden; width: var(--spec); height: var(--floor); }
-.bug { position: absolute; top: max(4vh, env(safe-area-inset-top)); right: var(--x); width: 2.3rem; height: 2.3rem; opacity: .7; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .45)); transition: opacity .6s; }
+.bug { position: absolute; top: max(4vh, env(safe-area-inset-top)); right: var(--x); width: 2.3rem; height: 2.3rem; opacity: .85; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .45)); transition: opacity .6s; }
 .off .bug { opacity: 0; }
 
 /* Piano de «Три ноты»: teclas de vidrio en el cielo, debajo del logo. Cada nota toma un color de la escena. */
@@ -91,13 +91,13 @@ svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.8; strok
 .curtain {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: calc(var(--logo) * .19);
   --logo: clamp(5.5rem, 9vw, 13rem); /* alto del logo */
-  background: radial-gradient(ellipse at 50% 50%, #33121a 0%, #140a12 45%, var(--night) 80%);
+  background: radial-gradient(ellipse at 50% 50%, #232860 0%, #11132f 45%, var(--night) 80%);
   opacity: 0; visibility: hidden; transition: opacity .9s ease, visibility 0s .9s;
 }
 .curtain.on { opacity: 1; visibility: visible; transition: opacity .5s ease, visibility 0s; }
 /* El símbolo apoya en el renglón de «Spectrum» y llega hasta arriba de «Fader». */
 .faders, .logo { flex: none; width: calc(var(--logo) * .852); height: calc(var(--logo) * .852); margin-bottom: calc(var(--logo) * .127); overflow: visible; }
-.name { flex: none; height: var(--logo); width: auto; }
+.name { flex: none; height: var(--logo); width: auto; color: #eff1fb; }
 .curtain.on [class^=k] { animation: k 1s cubic-bezier(.3, 1.3, .5, 1) backwards; }
 .curtain.on .k1 { animation-delay: .1s; --y: 9px; }
 .curtain.on .k2 { animation-delay: .2s; --y: 18px; }
