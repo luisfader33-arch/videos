@@ -277,7 +277,7 @@
       "lang": "it",
       "author": "Luis Fader"
     },
-    "video": "clips/gondola-senza-gondoliere-v2.mp4",
+    "video": "clips/gondola-senza-gondoliere-v3.mp4",
     "fixed": true,
     "whole": true,
     "scene": "luna",
@@ -292,8 +292,8 @@
     "subs": null,
     "fullHD": {
       "mime": "video/mp4; codecs=\"avc1.640028, mp4a.40.2\"",
-      "count": 16,
-      "prefix": "clips/gondola-motion-hd-",
+      "count": 18,
+      "prefix": "clips/gondola-finale-hd-",
       "duration": 236.433333
     }
   }
