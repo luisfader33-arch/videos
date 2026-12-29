@@ -301,7 +301,7 @@
   {
     "title": "La vita è bella con te",
     "src": "https://luisfader.github.io/ondedamore/audio/08-la-vita-e-bella-con-te.mp3",
-    "video": "clips/la-vita-e-bella-con-te.mp4?v=spectrum1",
+    "video": "clips/la-vita-e-bella-con-te.mp4?v=aura2",
     "whole": true,
     "fixed": true,
     "embeddedSpectrum": true,
@@ -317,8 +317,8 @@
     "subs": null,
     "fullHD": {
       "mime": "video/mp4; codecs=\"avc1.640028, mp4a.40.2\"",
-      "count": 50,
-      "prefix": "clips/vita-hd-",
+      "count": 15,
+      "prefix": "clips/vita-aura-hd-",
       "duration": 232.96
     }
   }
