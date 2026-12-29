@@ -219,7 +219,7 @@
   },
   {
     "src": "https://luisfader.github.io/mascheradivenezia/audio/07-amore-lunare.mp3",
-    "video": "clips/amore-lunare.mp4",
+    "video": "https://luisfader.github.io/videoclips/clips/amore-lunare.mp4",
     "whole": true,
     "spectrum": [
       "#93a0f7",
