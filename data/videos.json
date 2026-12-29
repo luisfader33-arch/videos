@@ -297,5 +297,29 @@
       "duration": 236.433333
     },
     "embeddedSpectrum": true
+  },
+  {
+    "title": "La vita è bella con te",
+    "src": "https://luisfader.github.io/ondedamore/audio/08-la-vita-e-bella-con-te.mp3",
+    "video": "clips/la-vita-e-bella-con-te.mp4?v=spectrum1",
+    "whole": true,
+    "fixed": true,
+    "embeddedSpectrum": true,
+    "scene": "bufanda",
+    "spectrum": [
+      "#efb45e",
+      "#ffc8ab",
+      "#f9bedb"
+    ],
+    "seconds": 233,
+    "gain": 0.851,
+    "out": 232.92,
+    "subs": null,
+    "fullHD": {
+      "mime": "video/mp4; codecs=\"avc1.640028, mp4a.40.2\"",
+      "count": 50,
+      "prefix": "clips/vita-hd-",
+      "duration": 232.96
+    }
   }
 ]
