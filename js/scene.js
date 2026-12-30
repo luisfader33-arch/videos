@@ -185,6 +185,13 @@ void main() {
   float x = h(n * 1.7 + turn) + sin(t * .5 + n) * .012;
   gl_PointSize = width * (.0028 + .0052 * h(n + .3));
   k = vec4(0., 1., 0., .5 + .4 * h(n + .7));
+#elif defined(ASH)
+  // Ceniza fina arrastrada lateralmente por el viento; no mueve la ilustración.
+  float q = t * (.026 + .028 * h(n + .3)) + h(n);
+  float x = fract(q) * 1.12 - .06;
+  float y = h(n * 1.7 + floor(q)) + .018 * sin(t * .9 + n) + .014 * sin(t * .3 + n * 5.);
+  gl_PointSize = width * (.0017 + .0026 * h(n + .5));
+  k = vec4(0., 1., 0., .20 + .37 * abs(sin(t * .45 + n)));
 #elif defined(DUST)
   // Motas de polvo: flotan casi quietas y brillan de a ratos.
   float q = t * (.008 + .010 * h(n + .3)) + h(n), turn = floor(q), y = fract(q);
@@ -236,6 +243,9 @@ void main() {
   vec2 v = cam.xy + cam.zw * vec2(gl_FragCoord.x / size.x, 1. - gl_FragCoord.y / size.y);
   float a = smoothstep(.5, .15, length(p)) * k.w * texture2D(mask, v).r;
   gl_FragColor = vec4(mix(vec3(1.), tint, .5), a);
+#elif defined(ASH)
+  float a = smoothstep(.5, .12, length(p)) * k.w;
+  gl_FragColor = vec4(vec3(.79, .76, .71), a);
 #elif defined(DUST)
   // El polvo solo se ve donde da el sol (verde en la máscara).
   vec2 v = cam.xy + cam.zw * vec2(gl_FragCoord.x / size.x, 1. - gl_FragCoord.y / size.y);
@@ -341,8 +351,8 @@ export function createStage(canvas) {
       wanted = next;
       const pics = await Promise.all([next.image, next.mask, ...(next.wind ? [next.wind] : [])].map(f => loadImage(dir + f)));
       if (wanted !== next) return;
-      const define = ({ snow: "#define SNOW\n", window: "#define SNOW\n", rain: "#define SKY\n#define RAIN\n", clouds: "#define SKY\n", dust: "#define DUST\n" }[next.effect] || "") + (next.tears ? "#define TEARS\n" : "") + (next.wind ? "#define WIND\n" : "");
-      const count = Math.min(256, next.drops || next.snow || next.dust || next.leaves || 0);
+      const define = ({ snow: "#define SNOW\n", window: "#define SNOW\n", rain: "#define SKY\n#define RAIN\n", clouds: "#define SKY\n", ash: "#define SKY\n#define ASH\n", dust: "#define DUST\n" }[next.effect] || "") + (next.tears ? "#define TEARS\n" : "") + (next.wind ? "#define WIND\n" : "");
+      const count = Math.min(256, next.drops || next.snow || next.dust || next.leaves || next.ash || 0);
       const back = program("back", VERT, FRAG, define), fall = count ? program("fall", FALL_VERT, FALL_FRAG, next.effect === "window" ? "#define RAIN\n#define CALM\n#define GLASS\n" : (next.calm ? "#define CALM\n" : "") + define) : null;
       pics.forEach((pic, i) => {
         gl.activeTexture(gl.TEXTURE0 + i);
