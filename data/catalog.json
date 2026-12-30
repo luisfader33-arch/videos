@@ -10,7 +10,8 @@
 {"title":"Onde d'amore","lang":"it","author":"Roberto Fader"},
 {"title":"Maschera di Venezia","lang":"it","author":"Roberto Fader","tones":["#93a0f7","#c3cbff","#f6f4ff"]},
 {"title":"Дикий час","lang":"sr","author":"Роберт Фадер","tones":["#79283d","#e77d55","#ffdfbb"]},
-{"title":"La città triste · Грустный город","lang":"it","author":"Roberto Fader","tones":["#676b6a","#d7a353","#fff0bd"]}
+{"title":"La città triste · Грустный город","lang":"it","author":"Roberto Fader","tones":["#676b6a","#d7a353","#fff0bd"]},
+{"title":"Ladro di cuori","lang":"it","author":"Roberto Fader","tones":["#8a2433","#dda545","#fff0cf"]}
 ],
 "scenes":{
 "lucha-de-a-dos":{"image":"lucha-de-a-dos.webp","mask":"utrom-mascara.webp","effect":"still","focus":[0.46,0.58],"light":[[0,[1,1,1],1],[1,[1,1,1],1]],"safeFrame":true},
@@ -86,7 +87,11 @@
 "sinea-06":{"image":"sinea-06.webp","mask":"sinea-mascara.webp","effect":"still","focus":[0.5,0.5],"light":[[0,[1,1,1],1],[1,[1,1,1],1]]},
 "sinea-07":{"image":"sinea-07.webp","mask":"sinea-mascara.webp","effect":"still","focus":[0.5,0.5],"light":[[0,[1,1,1],1],[1,[1,1,1],1]]},
 "sinea-08":{"image":"sinea-08.webp","mask":"sinea-mascara.webp","effect":"still","focus":[0.5,0.5],"light":[[0,[1,1,1],1],[1,[1,1,1],1]]},
-"sinea-09":{"image":"sinea-09.webp","mask":"sinea-mascara.webp","effect":"still","focus":[0.5,0.5],"light":[[0,[1,1,1],1],[1,[1,1,1],1]]}
+"sinea-09":{"image":"sinea-09.webp","mask":"sinea-mascara.webp","effect":"still","focus":[0.5,0.5],"light":[[0,[1,1,1],1],[1,[1,1,1],1]]},
+"ladro-01-patto":{"image":"ladro-01-patto.webp","mask":"ladro-01-patto-mascara.webp","effect":"dust","focus":[0.3,0.74],"dust":36,"light":[[0,[1,1,1],1],[0.5,[1.03,0.98,0.94],1.1],[1,[1,1,1],1]]},
+"ladro-02-villa":{"image":"ladro-02-villa.webp","mask":"ladro-02-villa-mascara.webp","effect":"dust","focus":[0.36,0.66],"dust":30,"light":[[0,[1,1,1],1],[0.5,[1.03,0.98,0.94],1.1],[1,[1,1,1],1]]},
+"ladro-03-notte":{"image":"ladro-03-notte.webp","mask":"ladro-03-notte-mascara.webp","effect":"dust","focus":[0.2,0.68],"dust":30,"light":[[0,[1,1,1],1],[0.5,[1.03,0.98,0.94],1.1],[1,[1,1,1],1]]},
+"ladro-04-segreto":{"image":"ladro-04-segreto.webp","mask":"ladro-04-segreto-mascara.webp","focus":[0.28,0.74],"horizon":0.42,"light":[[0,[1,1,1],1],[0.5,[1.05,0.98,0.94],1.06],[1,[0.96,0.93,1.02],1]]}
 },
 "songs":[
 {"title":"Otoño mendocino","disc":0,"seconds":193,"src":"https://luisfader.github.io/misteriofader/audio/01-otono-mendocino.mp3","scene":"cuaderno","gain":1,"out":192.59},
@@ -253,5 +258,9 @@
 {"title":"Se si spegne, canta!","src":"https://luisfader.github.io/momentomusicale/audio/06-se-si-spegne-canta.mp3","seconds":162,"scene":"sinea-06","subs":"sinea-06-se-si-spegne-canta.json","disc":11},
 {"title":"Inno di Sinea","src":"https://luisfader.github.io/momentomusicale/audio/07-inno-di-sinea.mp3","seconds":176,"scene":"sinea-07","subs":"sinea-07-inno-di-sinea.json","disc":11},
 {"title":"Il sorriso proibito","src":"https://robertfader4-pixel.github.io/radiofader-musica/audio/music/it/il-sorriso-proibito.mp3","seconds":220,"scene":"sinea-08","subs":"sinea-08-il-sorriso-proibito.json","disc":11},
-{"title":"La gioia vincerà","src":"https://robertfader4-pixel.github.io/radiofader-musica/audio/music/it/la-gioia-vincera.mp3","seconds":160,"scene":"sinea-09","subs":"sinea-09-la-gioia-vincera.json","disc":11}
+{"title":"La gioia vincerà","src":"https://robertfader4-pixel.github.io/radiofader-musica/audio/music/it/la-gioia-vincera.mp3","seconds":160,"scene":"sinea-09","subs":"sinea-09-la-gioia-vincera.json","disc":11},
+{"title":"Ora siamo amici","src":"https://luisfader.github.io/luisfadermusica/audio/ladrodicuori/01-ora-siamo-amici.mp3","seconds":213,"scene":"ladro-01-patto","subs":"ladro-01-ora-siamo-amici.json","disc":12,"gain":0.912,"out":212.77},
+{"title":"Era solo un gatto","src":"https://luisfader.github.io/luisfadermusica/audio/ladrodicuori/02-era-solo-un-gatto.mp3","seconds":178,"scene":"ladro-02-villa","subs":"ladro-02-era-solo-un-gatto.json","disc":12,"gain":0.902,"out":177.63},
+{"title":"Nessuno me l'ha mai detto","src":"https://luisfader.github.io/luisfadermusica/audio/ladrodicuori/03-nessuno-me-l-ha-mai-detto.mp3","seconds":180,"scene":"ladro-03-notte","subs":"ladro-03-nessuno-me-l-ha-mai-detto.json","disc":12,"gain":0.832,"out":179.33},
+{"title":"Tu sei il mio segreto","src":"https://luisfader.github.io/animaitaliana/assets/audio/tu-sei-mio-segreto.mp3","seconds":145,"scene":"ladro-04-segreto","subs":"ladro-04-tu-sei-il-mio-segreto.json","disc":12,"gain":0.902,"out":141.71}
 ]}
