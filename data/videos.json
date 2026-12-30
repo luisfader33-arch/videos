@@ -1,7 +1,7 @@
 [
   {
     "src": "https://luisfader.github.io/luisfadermusica/audio/mascheradivenezia/19-indovina-il-mio-nome.mp3",
-    "video": "clips/indovina-il-mio-nome.mp4",
+    "video": "https://luisfader.github.io/videoclips/clips/indovina-il-mio-nome.mp4",
     "subs": "clip-indovina-il-mio-nome.json",
     "seconds": 154,
     "gain": 0.861,
@@ -9,7 +9,7 @@
   },
   {
     "src": "https://robertfader4-pixel.github.io/radiofader-musica/audio/music/it/i-tuoi-occhi.mp3",
-    "video": "clips/i-tuoi-occhi.mp4",
+    "video": "https://luisfader.github.io/videoclips/clips/i-tuoi-occhi.mp4",
     "fixed": true,
     "spectrum": [
       "#93a0f7",
@@ -23,7 +23,7 @@
   },
   {
     "src": "https://luisfader.github.io/luisfadermusica/audio/mascheradivenezia/22-dell-amore-parliamo-dopo.mp3",
-    "video": "clips/dell-amore-parliamo-dopo.mp4",
+    "video": "https://luisfader.github.io/videoclips/clips/dell-amore-parliamo-dopo.mp4",
     "spectrum": [
       "#93a0f7",
       "#c3cbff",
@@ -41,7 +41,7 @@
   },
   {
     "src": "https://luisfader.github.io/luisfadermusica/audio/mascheradivenezia/23-lume-blu.mp3",
-    "video": "clips/lume-blu.mp4",
+    "video": "https://luisfader.github.io/videoclips/clips/lume-blu.mp4",
     "fixed": true,
     "subs": null,
     "seconds": 190,
@@ -50,7 +50,7 @@
   },
   {
     "src": "https://luisfader.github.io/mascheradivenezia/audio/01-maschera-di-venezia.mp3",
-    "video": "clips/maschera-di-venezia-3.mp4",
+    "video": "https://luisfader.github.io/videoclips/clips/maschera-di-venezia-3.mp4",
     "hush": [
       205.8,
       214
@@ -67,7 +67,7 @@
       "lang": "es",
       "author": "Luis Fader"
     },
-    "video": "clips/mujer-intrigadora.mp4",
+    "video": "https://luisfader.github.io/videoclips/clips/mujer-intrigadora.mp4",
     "fixed": true,
     "scene": "terraza",
     "seconds": 243,
@@ -82,7 +82,7 @@
       "lang": "es",
       "author": "Luis Fader"
     },
-    "video": "clips/te-amare-3.mp4",
+    "video": "https://luisfader.github.io/videoclips/clips/te-amare-3.mp4",
     "spectrum": [
       "#e0359a",
       "#ff7cc4",
@@ -102,7 +102,7 @@
       "lang": "it",
       "author": "Luis Fader"
     },
-    "video": "clips/amore-d-inverno-30.mp4",
+    "video": "https://luisfader.github.io/videoclips/clips/amore-d-inverno-30.mp4",
     "titled": true,
     "subs": "clip-amore-d-inverno.json",
     "scene": "pista",
@@ -127,7 +127,7 @@
       "lang": "it",
       "author": "Luis Fader"
     },
-    "video": "clips/mongolfiera.mp4?v=volo3",
+    "video": "https://luisfader.github.io/videoclips/clips/mongolfiera.mp4?v=volo3",
     "whole": true,
     "embeddedSpectrum": true,
     "scene": "luna",
@@ -199,7 +199,7 @@
       "lang": "it",
       "author": "Luis Fader"
     },
-    "video": "clips/sotto-la-cupola-di-vetro.mp4",
+    "video": "https://luisfader.github.io/videoclips/clips/sotto-la-cupola-di-vetro.mp4",
     "fixed": true,
     "whole": true,
     "spectrum": [
@@ -256,7 +256,7 @@
       "lang": "sr",
       "author": "Роберт Фадер"
     },
-    "video": "clips/beg-za-mnoj.mp4?v=4",
+    "video": "https://luisfader.github.io/videoclips/clips/beg-za-mnoj.mp4?v=4",
     "whole": true,
     "titled": true,
     "hush": [
