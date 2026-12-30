@@ -1,6 +1,6 @@
 # Fader Tv Spectrum
 
-Un canal que pasa solo videos musicales con audiospectrum, sin parar: 165 canciones de 12 discos, con su fondo en movimiento y 111 con subtítulos.
+Un canal que pasa solo videos musicales con audiospectrum, sin parar: 169 canciones de 13 discos, con su fondo en movimiento y 115 con subtítulos.
 
 Es una página aparte de [Fader TV](https://luisfader31.github.io/fadertv/). Los fondos y los subtítulos están copiados acá; la música se reproduce desde donde ya está publicada, así que esas páginas tienen que seguir en línea.
 
@@ -29,3 +29,5 @@ El espectro de cada disco puede llevar sus propios colores: `tones` en `data/fon
 «Дикий час» incluye sus ocho temas desde `luisfader/luisfadermusica`; cuatro escenas panorámicas propias de Luis y Natasha acompañan las canciones, con movimiento de cámara y espectro en vivo.
 
 «La città triste · Грустный город» incluye los siete temas de Momento musicale y dos de la radio asociados a la novela. Nueve fondos nuevos de Franco y Chiara, con letras en italiano ajustadas a los tiempos de las voces. Las siete del disco usan los textos originales; las dos de radio se transcribieron automáticamente y pueden requerir corrección de palabras o pasajes.
+
+«Ladro di cuori» incluye las cuatro canciones de la novela publicadas en `luisfader/luisfadermusica`, con cuatro ilustraciones de la novela como fondos. Las letras de las tres primeras son las del sitio musical; la de «Tu sei il mio segreto» se transcribió automáticamente y puede requerir corrección.
