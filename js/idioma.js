@@ -4,8 +4,8 @@ export const LANGS = { es: "Español", ru: "Русский", it: "Italiano", en:
 
 const TEXTS = {
   es: {
-    first: "¿Qué querés escuchar primero?", firstHow: "Tocá un cuadradito y empieza ese tema; después la programación sigue sola.", orPower: "Si preferís que elija el canal, tocá Encender.",
-    home: "Inicio: elegir un tema", closeHome: "Volver al video", discs: "Discos",
+    first: "¿Qué querés escuchar primero?", firstHow: "Tocá un cuadradito y empieza esa música; después la programación sigue sola.", orPower: "Si preferís que elija el canal, tocá Encender.",
+    home: "Inicio: elegir qué escuchar", closeHome: "Volver al video",
     power: "Encender", language: "Idioma",
     loadError: "No se pudo cargar el canal. Revisá la conexión y volvé a tocar Encender.",
     musicError: "No se pudo cargar la música. Revisá la conexión y tocá reproducir.",
@@ -18,8 +18,8 @@ const TEXTS = {
     tracks: { one: "tema", other: "temas" }, videos: { one: "video", other: "videos" }, views: { one: "vista", other: "vistas" },
   },
   ru: {
-    first: "Что послушать сначала?", firstHow: "Нажмите на квадратик, и песня начнётся, а дальше программа пойдёт сама.", orPower: "Если хотите, чтобы выбрал канал, нажмите «Включить».",
-    home: "Главная: выбрать песню", closeHome: "Вернуться к видео", discs: "Альбомы",
+    first: "Что послушать сначала?", firstHow: "Нажмите на квадратик, и эта музыка начнётся, а дальше программа пойдёт сама.", orPower: "Если хотите, чтобы выбрал канал, нажмите «Включить».",
+    home: "Главная: выбрать музыку", closeHome: "Вернуться к видео",
     power: "Включить", language: "Язык",
     loadError: "Не удалось загрузить канал. Проверьте соединение и снова нажмите «Включить».",
     musicError: "Не удалось загрузить музыку. Проверьте соединение и нажмите «Воспроизвести».",
@@ -32,8 +32,8 @@ const TEXTS = {
     tracks: { one: "трек", few: "трека", other: "треков" }, videos: { other: "видео" }, views: { one: "просмотр", few: "просмотра", other: "просмотров" },
   },
   it: {
-    first: "Cosa vuoi ascoltare per primo?", firstHow: "Tocca un quadratino e parte quel brano; poi la programmazione continua da sola.", orPower: "Se preferisci che scelga il canale, tocca Accendi.",
-    home: "Inizio: scegli un brano", closeHome: "Torna al video", discs: "Album",
+    first: "Cosa vuoi ascoltare per primo?", firstHow: "Tocca un quadratino e parte quella musica; poi la programmazione continua da sola.", orPower: "Se preferisci che scelga il canale, tocca Accendi.",
+    home: "Inizio: scegli cosa ascoltare", closeHome: "Torna al video",
     power: "Accendi", language: "Lingua",
     loadError: "Impossibile caricare il canale. Controlla la connessione e tocca di nuovo Accendi.",
     musicError: "Impossibile caricare la musica. Controlla la connessione e tocca Riproduci.",
@@ -46,8 +46,8 @@ const TEXTS = {
     tracks: { one: "brano", other: "brani" }, videos: { other: "video" }, views: { one: "visualizzazione", other: "visualizzazioni" },
   },
   en: {
-    first: "What do you want to hear first?", firstHow: "Tap a square to start that track; after that the channel carries on by itself.", orPower: "To let the channel choose, press Turn on.",
-    home: "Home: choose a track", closeHome: "Back to the video", discs: "Albums",
+    first: "What do you want to hear first?", firstHow: "Tap a square to start that music; after that the channel carries on by itself.", orPower: "To let the channel choose, press Turn on.",
+    home: "Home: choose what to hear", closeHome: "Back to the video",
     power: "Turn on", language: "Language",
     loadError: "The channel couldn't load. Check your connection and press Turn on again.",
     musicError: "The music couldn't load. Check your connection and press play.",

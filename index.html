@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400..700&family=Forum&display=swap">
-<link rel="stylesheet" href="tv.css?v=enlace-1">
+<link rel="stylesheet" href="tv.css?v=categorias-1">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -83,18 +83,15 @@
     <header>
       <h1 aria-label="Fader Tv Spectrum"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><use href="#mark"/></svg><svg class="name" viewBox="0 0 251 116" aria-hidden="true"><use href="#name"/></svg></h1>
       <div class="langs" role="group" aria-label="Idioma" data-t-label="language"></div>
+      <button type="button" class="close" data-home="close" aria-label="Volver al video" title="Volver al video" data-t-label="closeHome"><svg><use href="#i-close"/></svg></button>
     </header>
     <button id="asked" class="asked" type="button" hidden><img alt="" width="360" height="360"><b></b><span class="go"><svg aria-hidden="true"><use href="#i-play"/></svg><span data-t="play">Reproducir</span></span></button>
     <div class="ask">
-      <div><h2 data-t="first">¿Qué querés escuchar primero?</h2><p><span data-t="firstHow">Tocá un cuadradito y empieza ese tema; después la programación sigue sola.</span> <span class="or" data-t="orPower">Si preferís que elija el canal, tocá Encender.</span></p></div>
+      <div><h2 data-t="first">¿Qué querés escuchar primero?</h2><p><span data-t="firstHow">Tocá un cuadradito y empieza esa música; después la programación sigue sola.</span> <span class="or" data-t="orPower">Si preferís que elija el canal, tocá Encender.</span></p></div>
       <button id="power" type="button"><svg aria-hidden="true"><use href="#i-power"/></svg><span data-t="power">Encender</span></button>
     </div>
     <p id="startNote" class="note" role="alert"></p>
-    <div class="jumpbar">
-      <nav id="jumps" class="jumps" aria-label="Discos" data-t-label="discs"></nav>
-      <button type="button" class="close" data-home="close" aria-label="Volver al video" title="Volver al video" data-t-label="closeHome"><svg><use href="#i-close"/></svg></button>
-    </div>
-    <div id="tiles"></div>
+    <div id="tiles" class="grid"></div>
   </section>
 
   <div id="toast" class="toast" role="status"></div>
@@ -128,6 +125,6 @@
     </div>
   </aside>
 </main>
-<script type="module" src="js/tv.js?v=enlace-1"></script>
+<script type="module" src="js/tv.js?v=categorias-1"></script>
 </body>
 </html>
