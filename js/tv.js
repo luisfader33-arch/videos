@@ -1,7 +1,8 @@
 import { createRainEffects } from "./lluvia-effects.js?v=1";
 import { videoSource } from "./stretta-hd.js";
 // Fader Tv Spectrum: pasa las canciones una tras otra, con su escena, su espectro y su letra.
-import { createStage, loadImage, BARS, WAVES, WAVE_LIFE } from "./scene.js?v=risatomat-1";
+import { createStage, cameraAt, loadImage, BARS, WAVES, WAVE_LIFE } from "./scene.js?v=risatomat-1";
+import { createWateringCan } from "./regadera.js?v=1";
 import { createRadio, tangoAt } from "./tango.js?v=1";
 import { createViews } from "./vistas.js?v=2";
 import { LANGS, firstLang, setLang, t, counted, hour, say, label } from "./idioma.js?v=2";
@@ -479,6 +480,10 @@ function lightKiss(t) {
 // Ondas rosas y verdes que salen de donde se toca, solo en las canciones con `waves`. Las dibuja scene.js.
 let waves = []; // [x, y, segundos que lleva], de 0 a 1 en la pantalla
 function addWave(e) {
+  if (now()?.scene === sceneName && scenes[sceneName]?.laughs && !clip && !still && !changing && !tv.classList.contains("off") && !e.target.closest(".guide, .start, .bar")) {
+    const r = tv.getBoundingClientRect();
+    if (can.tap(e.clientX - r.left, e.clientY - r.top)) run();
+  }
   if (!now()?.waves || clip || tv.classList.contains("off") || e.target.closest(".guide, .start")) return;
   const r = tv.getBoundingClientRect();
   waves = [...waves, [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, 0]].slice(-WAVES);
@@ -495,7 +500,7 @@ function setScene(name) {
   $("scene").style.backgroundPosition = s.safeFrame ? "center" : `${s.focus[0] * 60}% 30%`;
   sceneReady = (stage ? stage.show(s, "escenas/") : loadImage("escenas/" + s.image)).then(() => { if (!frameId) draw(); run(); }).catch(() => { stage = null; canvas.remove(); });
 }
-const drawRain = createRainEffects($("scene")), drawRadio = createRadio($("radio"));
+const drawRain = createRainEffects($("scene")), can = createWateringCan($("scene")), drawRadio = createRadio($("radio"));
 function draw(dt = 0) {
   const song = now();
   const songTime = deck()?.el.currentTime || 0;
@@ -540,7 +545,9 @@ function draw(dt = 0) {
   if (clip) drawClip();
   else if (front) drawFront();
   if (!clip && cover < 1 && stage?.ready) stage.draw({ time: still ? 0 : clock, progress: el && now() ? el.currentTime / length() : 0, bass: still ? 0 : bass, bars, peaks, box: front ? [box[0], 3, box[2], box[3]] : box, seed, tones: tones(), waves: now()?.waves && waves, calm: still, tango });
-  return peak > .004 || lift !== goal || waves.length > 0;
+  const own = scenes[sceneName], laughs = !!own?.laughs && !clip && !still && cover < 1 && !!stage?.ready && !tv.classList.contains("off");
+  const laughing = can.draw({ on: laughs, cam: laughs && cameraAt(clock, tv.clientWidth / tv.clientHeight, own.focus, seed, own.safeFrame, own.ratio, own.rise), time: songTime, dt, bass, playing: playing && !changing, width: tv.clientWidth, height: tv.clientHeight });
+  return laughing || peak > .004 || lift !== goal || waves.length > 0;
 }
 function frame(t) {
   frameId = requestAnimationFrame(frame);
@@ -807,7 +814,7 @@ tv.addEventListener("pointerdown", addWave);
 tv.addEventListener("pointerup", e => {
   if (e.pointerType === "mouse" || homeOpen()) return;
   // Con ondas, tocar seguido no esconde los controles: se van solos, y la imagen no sube y baja con cada toque.
-  if (!now()?.waves && !$("bar").inert && !guideOpen() && !e.target.closest(".bar,.guide")) rest(); else wake(5000);
+  if (!now()?.waves && !scenes[sceneName]?.laughs && !$("bar").inert && !guideOpen() && !e.target.closest(".bar,.guide")) rest(); else wake(5000);
 });
 tv.addEventListener("focusin", () => wake(6000));
 
