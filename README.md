@@ -1,6 +1,6 @@
 # Fader Tv Spectrum
 
-Un canal que pasa solo videos musicales con audiospectrum, sin parar: 189 canciones de 14 discos, con su fondo en movimiento y 132 con subtítulos.
+Un canal que pasa solo videos musicales con audiospectrum, sin parar: 247 canciones de 17 discos, con su fondo en movimiento y 132 con subtítulos.
 
 Es una página aparte de [Fader TV](https://luisfader31.github.io/fadertv/). Los fondos y los subtítulos están copiados acá; la música se reproduce desde donde ya está publicada, así que esas páginas tienen que seguir en línea.
 
@@ -14,6 +14,7 @@ Es una página aparte de [Fader TV](https://luisfader31.github.io/fadertv/). Los
 - `waves`, también en `songOptions`: al tocar la pantalla (o hacer clic) se expanden ondas rosas y verdes que curvan la imagen. Lo usa la «Волны любви» instrumental.
 - `tears`, en un fondo de `data/fondos.json`: las lágrimas caen y dejan en la mesa un resplandor miel, llueve detrás de la ventana y la vela tiene llama (`js/lagrimas.js`). Está hecho a medida de `lagrimas-vivas`, el fondo de «Misterio en tus lágrimas». `like` nombra un fondo parecido, para que no salgan seguidos.
 - `wind`, en un fondo de `data/fondos.json`: nombra la imagen con el pelo y la falda, que se mueven con la brisa sobre el fondo quieto (`js/viento.js`). Está hecho a medida de `abrazo-viento`, el fondo de «Глубина любви», donde Natalia lleva una campera verde claro.
+- `tango`, en una canción: `"milonga"` o `"electro"`. Suma los efectos de Radio Tango (`js/tango.js`): una radio antigua que titila, cinta de película vieja al empezar y en cada cambio de ilustración (`sceneSequence`), y reflectores o, en `"electro"`, una bola de espejos. En los fondos `tango-…`, `zone` (centro y radios) y `move` dicen qué se mueve: el fuelle del bandoneón (`bellows`), la pareja (`couple`) o el brillo del vinilo (`vinyl`); `dial` es el lugar de la radio pintada, que se enciende en vez de la dibujada.
 - `js/idioma.js`: los textos de la interfaz en español, ruso, italiano e inglés. Al entrar usa el idioma del enlace (`?lang=ru`), el elegido antes o el del navegador; si no es ninguno de los cuatro, inglés. Se cambia en la pantalla de encendido o en la guía. Un texto nuevo lleva su clave en los cuatro. Los títulos y las letras de las canciones no se traducen.
 - `js/vistas.js`: las vistas de cada tema, que se ven en la barra y en la guía. Suma una cuando se reprodujeron 10 segundos, y solo en el sitio publicado. La cuenta la lleva [Abacus](https://v2.jasoncameron.dev/abacus), un servicio gratuito externo: un contador se borra si pasa seis meses sin que nadie abra ese tema. Si cambia el `src` de una canción, o el título o el disco de un videoclip sin `src`, su cuenta empieza de cero.
 - `subs/`: un verso por línea, `[desde, hasta, texto]` en segundos. Se puede corregir a mano.
@@ -31,3 +32,5 @@ El espectro de cada disco puede llevar sus propios colores: `tones` en `data/fon
 «La città triste · Грустный город» incluye los siete temas de Momento musicale y dos de la radio asociados a la novela. Nueve fondos nuevos de Franco y Chiara, con letras en italiano ajustadas a los tiempos de las voces. Las siete del disco usan los textos originales; las dos de radio se transcribieron automáticamente y pueden requerir corrección de palabras o pasajes. «Ragazza della metro», la décima, usa la ilustración del capítulo 1 de la novela, con lluvia en las ventanas del metro, y la letra original con los tiempos de Suno.
 
 «Ladro di cuori» incluye las cuatro canciones de la novela publicadas en `luisfader/luisfadermusica`, con cuatro ilustraciones de la novela como fondos. Las letras de las tres primeras son las del sitio musical; la de «Tu sei il mio segreto» se transcribió automáticamente y puede requerir corrección.
+
+«Radio Tango», «Electrotango» y «Antitango» traen 58 temas propios de Luis de [Radio Tango](https://luisfader.github.io/radiofader/tango/), con seis ilustraciones de esa radio. Quedan afuera la Guardia Vieja y los «Tangos de siempre» (grabaciones de otros), el folklore de «Tradición» con sus ilustraciones, y «Mujer intrigadora», que ya estaba como videoclip y aparece en «Antitango».

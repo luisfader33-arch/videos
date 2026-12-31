@@ -67,6 +67,28 @@ svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.8; strok
 .piano .mi { --note: #ff86a8; } /* el vestido */
 .piano .hit { fill: var(--note); fill-opacity: .88; filter: drop-shadow(0 0 5px var(--note)); transition-duration: .06s; }
 
+/* Radio Tango: la radio antigua, apoyada sobre el espectro. El dial titila con --glow y late con --beat. */
+.radio {
+  position: absolute; left: var(--x); bottom: calc(var(--floor) + var(--spec) + 1.5vh); width: clamp(7rem, min(17vw, 33vh), 26rem);
+  transform: translateY(calc(-1 * var(--lift))); transition: transform .4s; visibility: hidden; opacity: 0; pointer-events: none;
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, .6)) drop-shadow(0 0 calc(var(--glow, 0) * 26px) rgba(255, 158, 58, .6));
+}
+.radio.on { visibility: visible; }
+.off .radio { visibility: hidden; }
+.radio svg { width: 100%; overflow: visible; stroke: none; }
+.radio .glow { opacity: calc(var(--glow) * .62); }
+.radio .face { filter: brightness(calc(.32 + .78 * var(--glow))); }
+.radio text { font: 700 9px/1 var(--title); letter-spacing: .2em; fill: #ffd58a; }
+.radio .needle { stroke: #c3202b; stroke-width: 2; transform-origin: 100px 186px; transform: rotate(var(--needle)); }
+.radio .waves path { fill: none; stroke: #ffcc73; stroke-width: 3; opacity: calc(var(--beat) * 1.1); }
+.radio .waves path:nth-child(2) { opacity: calc(var(--beat) * .8); }
+.radio .waves path:nth-child(3) { opacity: calc(var(--beat) * .5); }
+.radio .notes { fill: #ffe2a0; stroke: #ffe2a0; stroke-width: 1.800; opacity: 0; transform: translate(150px, 24px); }
+.radio .notes path { fill: none; }
+.radio.on .notes { animation: note 5s ease-out infinite; }
+.radio.on .late { animation-delay: 2.400s; }
+@keyframes note { 0% { opacity: 0; transform: translate(150px, 24px) rotate(-8deg) scale(1); } 18% { opacity: .95; } 60% { opacity: .7; transform: translate(196px, -34px) rotate(12deg) scale(1.500); } 100% { opacity: 0; transform: translate(180px, -96px) rotate(-6deg) scale(1.800); } }
+
 /* Título y disco, al empezar cada tema. Va sobre el paisaje, del lado contrario a los personajes. */
 .card {
   position: absolute; left: 56%; right: var(--x); bottom: calc(var(--floor) + var(--spec) + 15vh);
