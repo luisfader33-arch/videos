@@ -302,7 +302,9 @@ export function boltAt(time) {
 // Cámara: qué parte de la imagen se ve. Llena la pantalla sin deformar y se mueve muy despacio
 // entre los personajes y el paisaje, así en un celular parado también se ve la escena entera.
 const RATIO = 1672 / 941;
-export function cameraAt(time, ratio, [from, to], seed = 0, safeFrame = false) {
+// `shape` es la proporción de la ilustración, si no es la de siempre (`ratio` en la escena), y `rise`, la altura
+// que queda al medio cuando no entra entera: así una ilustración vertical también llena una pantalla ancha.
+export function cameraAt(time, ratio, [from, to], seed = 0, safeFrame = false, shape = RATIO, rise = null) {
   // Las ilustraciones de cuerpo entero mantienen todos sus bordes visibles.
   // El espacio restante se integra con el fondo; nunca se corta una cabeza.
   if (safeFrame) {
@@ -310,9 +312,10 @@ export function cameraAt(time, ratio, [from, to], seed = 0, safeFrame = false) {
     return [(1 - w) / 2, (1 - h) / 2, w, h];
   }
   const zoom = 1.045 + .03 * Math.sin(time / 19 + seed * 6);
-  const w = Math.min(1, ratio / RATIO) / zoom, h = Math.min(1, RATIO / ratio) / zoom;
+  const w = Math.min(1, ratio / shape) / zoom, h = Math.min(1, shape / ratio) / zoom;
   const keep = x => Math.min(1 - w / 2, Math.max(w / 2, x)), k = .5 - .5 * Math.cos(time / 13);
   const x = keep(from) + (keep(to) - keep(from)) * k;
+  if (rise !== null) return [x - w / 2, Math.min(1 - h, Math.max(0, rise - h / 2 + .006 * Math.sin(time / 23 + seed * 4))), w, h];
   return [x - w / 2, (1 - h) * (.35 + .12 * Math.sin(time / 23 + seed * 4)), w, h];
 }
 
@@ -383,7 +386,7 @@ export function createStage(canvas) {
     draw({ time, progress, bass, bars, peaks, box, seed, tones, waves, calm, tango }) {
       if (!scene) return;
       const { fall, count } = scene, extra = (waves ? "#define TOUCH\n" : "") + (tango ? "#define TANGO\n" : ""), back = extra ? program("back", VERT, FRAG, scene.define + extra) : scene.back, l = lightAt(scene.light, progress);
-      const cam = cameraAt(time, canvas.width / canvas.height, scene.focus, seed, scene.safeFrame);
+      const cam = cameraAt(time, canvas.width / canvas.height, scene.focus, seed, scene.safeFrame, scene.ratio, scene.rise);
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.useProgram(back.prog);
       gl.uniform3fv(back.u.tint, l.tint);
