@@ -315,9 +315,14 @@ function syncVisualClip(segment, songTime) {
   let shown = 0;
   if (cut) {
     const time = songTime - cut.at;
-    visualClip.loop = Boolean(segment.loop);
-    seek(cut.from + (segment.loop ? time % segment.loop : time), .35);
-    if (visualClip.readyState >= 2 && !visualClip.error) shown = Math.max(.01, Math.min(1, time / CUT_FADE, (cut.seconds - time) / CUT_FADE));
+    // Las coreografías pueden mantener una fase continua a distintas velocidades.
+    const rate = cut.rate ?? 1;
+    const repeat = cut.loop ?? segment.loop;
+    const phase = (cut.phase ?? 0) + time * rate;
+    visualClip.loop = Boolean(segment.loop && !cut.loop);
+    if (visualClip.playbackRate !== rate) visualClip.playbackRate = rate;
+    seek(cut.from + (repeat ? phase % repeat : phase), segment.continuous ? .16 : .35);
+    if (visualClip.readyState >= 2 && !visualClip.error) shown = segment.continuous ? 1 : Math.max(.01, Math.min(1, time / CUT_FADE, (cut.seconds - time) / CUT_FADE));
     if (playing && visualClip.paused) visualClip.play().catch(() => {});
   } else {
     const next = segment?.cuts.find(c => c.at > songTime);
