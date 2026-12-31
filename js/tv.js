@@ -388,7 +388,8 @@ const swell = SILK.map(() => 0);
 let silkTime = 0;
 function drawSilk([deep, iris, light], w, h, below) {
   const top = h * .35 - w * 9 / 32, tall = w / h <= 1.25; // en pantallas paradas va en el aire que queda sobre el video
-  const y = below ? h * (tall ? .76 : .86) : tall && top > h * .1 ? top - h * .08 : h * .1, amp = h * (below ? .1 : .085), mid = w / 2, half = w * (below ? .47 : .36);
+  const lyric = typeof below === "number"; // `low` con número: altura del espectro, arriba de la letra
+  const y = below ? h * (lyric ? (tall ? .6 : below) : tall ? .76 : .86) : tall && top > h * .1 ? top - h * .08 : h * .1, amp = h * (below ? .1 : .085), mid = w / 2, half = w * (below ? .47 : .36);
   const t = performance.now() / 1000, dt = Math.min(.1, t - silkTime); silkTime = t;
   const across = flat.createLinearGradient(mid - half, 0, mid + half, 0);
   for (const [at, color] of [[0, deep + "00"], [.14, deep], [.34, iris], [.5, light], [.66, iris], [.86, deep], [1, deep + "00"]]) across.addColorStop(at, color);

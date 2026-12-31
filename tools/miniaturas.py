@@ -34,7 +34,7 @@ FRAME = {
     "maschera-di-venezia-3": (.1, .5), "mujer-intrigadora": (.8, .5), "te-amare-3": (.3, .35), "amore-d-inverno-30": (.2, .4),
     "moretta": (.4, .5), "mongolfiera": (.6, .65), "stretta-a-te": (.9, .33), "la-lucha-de-a-dos-v3": (.1, .4),
     "sotto-la-cupola-di-vetro": (.3, .5), "amore-lunare": (.2, .45), "dieci-minuti": (.2, .55), "beg-za-mnoj": (.7, .5),
-    "gondola-senza-gondoliere-v5": (.9, .4), "la-vita-e-bella-con-te": (.2, .6),
+    "gondola-senza-gondoliere-v5": (.9, .4), "la-vita-e-bella-con-te": (.2, .6), "perche-mi-hai-baciato": (.4, .45),
 }
 
 
