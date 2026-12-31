@@ -8,6 +8,7 @@
 // zona que se mueve (agua, ventana o cielo de tormenta), en verde las luces y en azul el halo.
 import { TEARS } from "./lagrimas.js?v=1";
 import { WIND } from "./viento.js?v=1";
+import { TANGO } from "./tango.js?v=1";
 export const BARS = 48;
 export const WAVES = 8, WAVE_LIFE = 5; // ondas al tocar: cuántas a la vez y cuántos segundos dura cada una
 
@@ -36,8 +37,10 @@ vec2 bar(float i) {
   for (int j = 0; j < ${BARS / 4}; j++) if (float(j) == k) { q = b[j]; r = pk[j]; }
   return m < .5 ? vec2(q.x, r.x) : m < 1.5 ? vec2(q.y, r.y) : m < 2.5 ? vec2(q.z, r.z) : vec2(q.w, r.w);
 }
-#ifdef TOUCH
+#if defined(TOUCH) || defined(TANGO)
 uniform vec4 cam;
+#endif
+#ifdef TOUCH
 uniform vec2 wide;       // ancho y alto de la pantalla, sobre el lado más largo
 uniform vec3 wave[${WAVES}];   // cada toque: lugar en la pantalla y segundos que lleva
 uniform float bend;      // cuánto se curva la imagen al paso de las ondas
@@ -48,8 +51,14 @@ ${TEARS}
 #ifdef WIND
 ${WIND}
 #endif
+#ifdef TANGO
+${TANGO}
+#endif
 void main() {
   vec2 v = seen;
+#ifdef TANGO
+  v = moved(v);
+#endif
 #ifdef TOUCH
   // De cada toque sale un tren de anillos, uno rosa y uno verde, que se abre, curva la imagen como el agua y se apaga.
   vec2 push = vec2(0.);
@@ -134,6 +143,9 @@ void main() {
 #ifdef WIND
   o = blown(o, v, tint);
 #endif
+#ifdef TANGO
+  o = lit(o, v);
+#endif
   // En las escenas de encuadre seguro, integra el espacio sobrante con un
   // degradado del color del borde de la propia ilustración.
   float outside = max(max(-v.x, v.x - 1.), max(-v.y, v.y - 1.));
@@ -147,6 +159,9 @@ void main() {
   // Bordes y piso más oscuros, como en el cine: ahí van el espectro y los subtítulos.
   vec2 e = scr - .5;
   o *= (1. - .55 * smoothstep(.5, 1., scr.y)) * (1. - .5 * dot(e, e));
+#ifdef TANGO
+  o = filmed(o);
+#endif
 #ifdef TOUCH
   o = mix(o, vec3(1., .30, .66), min(.62, pink * .7)) + vec3(.42, .16, .30) * pink * pink * pink;
   o = mix(o, vec3(.22, .95, .58), min(.62, green * .7)) + vec3(.14, .38, .24) * green * green * green;
@@ -364,9 +379,10 @@ export function createStage(canvas) {
       scene = { ...next, define, back, fall, count };
     },
     // `waves`, solo en las canciones con ondas al tocar: [x, y, segundos] de cada toque. `calm` no curva la imagen.
-    draw({ time, progress, bass, bars, peaks, box, seed, tones, waves, calm }) {
+    // `tango`, solo en las canciones de la radio tango: lo que da tangoAt (tango.js).
+    draw({ time, progress, bass, bars, peaks, box, seed, tones, waves, calm, tango }) {
       if (!scene) return;
-      const { fall, count } = scene, back = waves ? program("back", VERT, FRAG, scene.define + "#define TOUCH\n") : scene.back, l = lightAt(scene.light, progress);
+      const { fall, count } = scene, extra = (waves ? "#define TOUCH\n" : "") + (tango ? "#define TANGO\n" : ""), back = extra ? program("back", VERT, FRAG, scene.define + extra) : scene.back, l = lightAt(scene.light, progress);
       const cam = cameraAt(time, canvas.width / canvas.height, scene.focus, seed, scene.safeFrame);
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.useProgram(back.prog);
@@ -386,6 +402,16 @@ export function createStage(canvas) {
         gl.uniform2f(back.u.wide, canvas.width / long, canvas.height / long);
         gl.uniform3fv(back.u.wave, Array.from({ length: WAVES }, (_, i) => waves[i] || [0, 0, -1]).flat());
         gl.uniform1f(back.u.bend, calm ? 0 : 1);
+      }
+      if (tango) {
+        const { zone, dial, move } = scene, k = tango.act, mid = (bars[14] + bars[18] + bars[22]) / 3;
+        gl.uniform4f(back.u.show, tango.film, tango.splice, tango.beams, tango.ball);
+        gl.uniform4fv(back.u.zone, zone || [0, 0, 0, 0]);
+        gl.uniform4fv(back.u.dial, dial || [0, 0, 0, 0]);
+        gl.uniform3f(back.u.act, move === "bellows" ? k * (.05 * Math.sin(time * 1.1) + .05 * bass) : 0, move === "couple" ? k * .12 * Math.sin(time * .95) : 0, move === "vinyl" ? k : 0);
+        gl.uniform3f(back.u.beat, bass, mid, tango.glow);
+        gl.uniform1f(back.u.frame, tango.frame);
+        gl.uniform1f(back.u.asp, canvas.width / canvas.height);
       }
       gl.bindBuffer(gl.ARRAY_BUFFER, quad);
       gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);

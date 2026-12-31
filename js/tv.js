@@ -1,7 +1,8 @@
 import { createRainEffects } from "./lluvia-effects.js?v=1";
 import { videoSource } from "./stretta-hd.js";
 // Fader Tv Spectrum: pasa las canciones una tras otra, con su escena, su espectro y su letra.
-import { createStage, loadImage, BARS, WAVES, WAVE_LIFE } from "./scene.js?v=horizonte-1";
+import { createStage, loadImage, BARS, WAVES, WAVE_LIFE } from "./scene.js?v=tango-1";
+import { createRadio, tangoAt } from "./tango.js?v=1";
 import { createViews } from "./vistas.js?v=2";
 import { LANGS, firstLang, setLang, t, counted, hour, say, label } from "./idioma.js?v=1";
 
@@ -332,7 +333,7 @@ function showClip(song) {
   tv.classList.toggle("clip", !!clip);
   front = !clip && !!song.visualClip;
   tv.classList.toggle("front", front);
-  tv.classList.toggle("showcase", !!song.sceneSequence && !clip);
+  tv.classList.toggle("showcase", !!song.sceneSequence && !song.tango && !clip);
   tv.classList.toggle("silk", !!song.spectrum && !song.side);
   tv.classList.toggle("side", !!song.side);
   tv.classList.toggle("low", !!song.low);
@@ -494,7 +495,7 @@ function setScene(name) {
   $("scene").style.backgroundPosition = s.safeFrame ? "center" : `${s.focus[0] * 60}% 30%`;
   sceneReady = (stage ? stage.show(s, "escenas/") : loadImage("escenas/" + s.image)).then(() => { if (!frameId) draw(); run(); }).catch(() => { stage = null; canvas.remove(); });
 }
-const drawRain = createRainEffects($("scene"));
+const drawRain = createRainEffects($("scene")), drawRadio = createRadio($("radio"));
 function draw(dt = 0) {
   const song = now();
   const songTime = deck()?.el.currentTime || 0;
@@ -528,9 +529,17 @@ function draw(dt = 0) {
   box[1] = tv.classList.contains("off") ? 3 : 1 - (floor + lift) / h; box[3] = spec / h;
   const el = deck()?.el, bass = (bars[2] + bars[4] + bars[6] + bars[8]) / 4;
   if (baci && !still) lightKiss(el?.currentTime || 0);
+  // Radio Tango: la película tapa el cambio de ilustración, así que se cambia en el cuadro justo.
+  let tango = null;
+  if (song?.tango && !clip && !tv.classList.contains("off")) {
+    const time = deck()?.song === song ? songTime : 0, name = sceneAt(song, time);
+    if (!changing && name !== sceneName) setScene(name);
+    tango = tangoAt(song, time, clock, bass, still);
+  }
+  drawRadio(tango, scenes[sceneName]?.dial, still ? 0 : bass);
   if (clip) drawClip();
   else if (front) drawFront();
-  if (!clip && cover < 1 && stage?.ready) stage.draw({ time: still ? 0 : clock, progress: el && now() ? el.currentTime / length() : 0, bass: still ? 0 : bass, bars, peaks, box: front ? [box[0], 3, box[2], box[3]] : box, seed, tones: tones(), waves: now()?.waves && waves, calm: still });
+  if (!clip && cover < 1 && stage?.ready) stage.draw({ time: still ? 0 : clock, progress: el && now() ? el.currentTime / length() : 0, bass: still ? 0 : bass, bars, peaks, box: front ? [box[0], 3, box[2], box[3]] : box, seed, tones: tones(), waves: now()?.waves && waves, calm: still, tango });
   return peak > .004 || lift !== goal || waves.length > 0;
 }
 function frame(t) {
@@ -551,7 +560,7 @@ let cardTimer = 0, toastTimer = 0;
 function showCard() {
   clearTimeout(cardTimer);
   $("card").classList.add("on");
-  cardTimer = setTimeout(hideCard, now()?.sceneSequence ? 14000 : 7000);
+  cardTimer = setTimeout(hideCard, now()?.sceneSequence && !now().tango ? 14000 : 7000);
 }
 function hideCard() { clearTimeout(cardTimer); $("card").classList.remove("on"); }
 function toast(text, ms = 2200) {
