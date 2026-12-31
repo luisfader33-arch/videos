@@ -52,7 +52,7 @@ ready.catch(() => { say($("startNote"), "loadError"); });
 
 // Mezcla todo sin repetir el mismo fondo dos veces seguidas.
 function orderFor(what) {
-  if (what === "clips") return songs.flatMap((s, i) => s.video ? [i] : []);
+  if (what === "clips") return songs.flatMap((s, i) => (s.video || s.nataliaDance) ? [i] : []);
   if (what !== "mix") return songs.flatMap((s, i) => s.disc === what ? [i] : []);
   const groups = {}, out = [];
   songs.forEach((s, i) => (groups[scenes[s.scene].like || s.scene] ??= []).push(i));
@@ -315,7 +315,8 @@ function syncVisualClip(segment, songTime) {
   let shown = 0;
   if (cut) {
     const time = songTime - cut.at;
-    seek(cut.from + time, .35);
+    visualClip.loop = Boolean(segment.loop);
+    seek(cut.from + (segment.loop ? time % segment.loop : time), .35);
     if (visualClip.readyState >= 2 && !visualClip.error) shown = Math.max(.01, Math.min(1, time / CUT_FADE, (cut.seconds - time) / CUT_FADE));
     if (playing && visualClip.paused) visualClip.play().catch(() => {});
   } else {
@@ -601,7 +602,7 @@ function fillDiscs() {
     put(n, name, lang); c.textContent = counted(count, what);
     b.append(n, c); return b;
   };
-  const clips = songs.filter(s => s.video).length;
+  const clips = songs.filter(s => s.video || s.nataliaDance).length;
   $("gDiscs").replaceChildren(item("mix", t("mix"), songs.length), ...(clips ? [item("clips", t("clips"), clips, "", "videos")] : []), ...discs.map((d, i) => item(i, d.title, songs.filter(s => s.disc === i).length, d.lang)));
 }
 // ── Inicio ─────────────────────────────────────────────────────────────────
