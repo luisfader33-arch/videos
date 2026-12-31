@@ -4,7 +4,7 @@ import { videoSource } from "./stretta-hd.js";
 import { createStage, loadImage, BARS, WAVES, WAVE_LIFE } from "./scene.js?v=tango-1";
 import { createRadio, tangoAt } from "./tango.js?v=1";
 import { createViews } from "./vistas.js?v=2";
-import { LANGS, firstLang, setLang, t, counted, hour, say, label } from "./idioma.js?v=1";
+import { LANGS, firstLang, setLang, t, counted, hour, say, label } from "./idioma.js?v=2";
 
 const $ = id => document.getElementById(id);
 const tv = $("tv"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -45,7 +45,7 @@ const ready = (async () => {
   }
   list = orderFor("mix");
   setScene(now().scene);
-  fillDiscs();
+  fillDiscs(); fillTiles();
 })();
 ready.catch(() => { say($("startNote"), "loadError"); });
 
@@ -479,7 +479,7 @@ function lightKiss(t) {
 // Ondas rosas y verdes que salen de donde se toca, solo en las canciones con `waves`. Las dibuja scene.js.
 let waves = []; // [x, y, segundos que lleva], de 0 a 1 en la pantalla
 function addWave(e) {
-  if (!now()?.waves || clip || tv.classList.contains("off") || e.target.closest(".guide")) return;
+  if (!now()?.waves || clip || tv.classList.contains("off") || e.target.closest(".guide, .start")) return;
   const r = tv.getBoundingClientRect();
   waves = [...waves, [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, 0]].slice(-WAVES);
   run();
@@ -597,6 +597,93 @@ function fillDiscs() {
   const clips = songs.filter(s => s.video).length;
   $("gDiscs").replaceChildren(item("mix", t("mix"), songs.length), ...(clips ? [item("clips", t("clips"), clips, "", "videos")] : []), ...discs.map((d, i) => item(i, d.title, songs.filter(s => s.disc === i).length, d.lang)));
 }
+// ── Inicio ─────────────────────────────────────────────────────────────────
+// Un cuadradito por tema: los videoclips primero y después cada disco. Se ve al entrar y con el botón Inicio.
+const homeOpen = () => tv.classList.contains("home");
+const stem = path => path.split("/").pop().replace(/\.\w+(\?.*)?$/, "");
+function fillTiles() {
+  const groups = [["clips", t("clips"), "", orderFor("clips"), "videos"], ...discs.map((d, i) => [i, d.title, d.lang, orderFor(i), "tracks"])].filter(g => g[3].length);
+  const make = (tag, name, props) => Object.assign(document.createElement(tag), { className: name || "" }, props);
+  $("jumps").replaceChildren(...groups.map(([key, name, lang]) => {
+    const b = make("button", "", { type: "button" });
+    b.dataset.jump = key; put(b, name, lang); return b;
+  }));
+  $("tiles").replaceChildren(...groups.map(([key, name, lang, songsIn, what]) => {
+    const box = make("section"), head = make("h3"), title = make("span"), grid = make("div", "grid"), used = {};
+    box.id = "tiles-" + key;
+    put(title, name, lang); head.append(title, make("small", "", { textContent: counted(songsIn.length, what) }));
+    let before = "";
+    grid.append(...songsIn.map(i => {
+      const s = songs[i], b = make("button", "tile", { type: "button" }), img = make("img", "", { alt: "", loading: "lazy", decoding: "async", width: 360, height: 360 }), text = make("b");
+      // Un tema con varias ilustraciones muestra la que menos se repite en su disco.
+      const options = [...new Set([s.scene, ...(s.sceneSequence || []).map(c => c.scene)])].filter(n => scenes[n]);
+      const free = options.filter(n => n !== before);
+      const scene = (free.length ? free : options).reduce((a, n) => (used[n] || 0) < (used[a] || 0) ? n : a);
+      if (!s.video) { used[scene] = (used[scene] || 0) + 1; before = scene; }
+      const whole = "escenas/" + scenes[scene].image;
+      img.addEventListener("error", () => { img.src = whole; }, { once: true });
+      img.src = `escenas/mini/${stem(s.video || whole)}.webp`;
+      b.dataset.song = i; put(text, s.title, discs[s.disc].lang);
+      b.append(img, text); return b;
+    }));
+    box.append(head, grid); return box;
+  }));
+  markTile();
+}
+function markTile() {
+  document.querySelectorAll("[data-song]").forEach(b => { if (ctx && +b.dataset.song === list[at]) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
+}
+// Empieza el tema elegido y después sigue la programación de siempre, todo mezclado.
+function startWith(i) {
+  const mix = orderFor("mix"), k = mix.indexOf(i);
+  channel = "mix"; list = [...mix.slice(k), ...mix.slice(0, k)];
+  if (!ctx) return turnOn();
+  toggleHome(false);
+  if (!playing) setPlaying(true);
+  change(0);
+}
+function turnOn() {
+  openAudio();
+  setPlaying(true);
+  tv.classList.remove("off"); tv.classList.add("idle");
+  $("start").inert = true;
+  change(at);
+}
+function toggleHome(on = !homeOpen()) {
+  if (on && guideOpen()) toggleGuide(false);
+  tv.classList.toggle("home", on); $("start").inert = !on;
+  if (on) { clearTimeout(idleTimer); setBar(false); tv.classList.remove("idle"); markTile(); $("start").querySelector(".close").focus({ preventScroll: true }); }
+  else wake();
+}
+$("start").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.home) { e.stopPropagation(); toggleHome(false); }
+  else if (b.dataset.song) { e.stopPropagation(); startWith(+b.dataset.song); }
+  else if (b.dataset.jump) $("tiles-" + b.dataset.jump).scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
+});
+// Con las flechas se pasa al botón más cercano en esa dirección; entre cuadraditos, primero otro cuadradito.
+function moveInStart(k) {
+  const all = [...$("start").querySelectorAll("button")].filter(b => b.offsetParent), from = document.activeElement;
+  let to;
+  if (!all.includes(from)) to = all.find(b => b.id === "power") || all.find(b => b.dataset.song);
+  else {
+    const a = from.getBoundingClientRect(), mid = r => (r.left + r.right) / 2, side = k === "ArrowLeft" || k === "ArrowRight", sign = k === "ArrowRight" || k === "ArrowDown" ? 1 : -1;
+    const near = among => {
+      let best = null, least = Infinity;
+      for (const b of among) {
+        const r = b.getBoundingClientRect(), ahead = side ? (mid(r) - mid(a)) * sign : sign > 0 ? r.top - a.bottom : a.top - r.bottom;
+        if (b === from || ahead < (side ? 1 : -2) || (side && (r.top > a.bottom - 4 || r.bottom < a.top + 4))) continue;
+        const far = side ? ahead : ahead * 4 + Math.abs(mid(r) - mid(a));
+        if (far < least) { least = far; best = b; }
+      }
+      return best;
+    };
+    to = (from.dataset.song && near(all.filter(b => b.dataset.song))) || (!(from.dataset.song && side) && near(all));
+  }
+  if (to) { to.focus({ preventScroll: true }); to.scrollIntoView({ block: "nearest", inline: "nearest" }); }
+}
+
 function paintGuide() {
   if (!guideOpen()) return;
   const s = now();
@@ -642,7 +729,7 @@ function tune(what) {
 }
 
 // ── Idioma ─────────────────────────────────────────────────────────────────
-// Se elige en la pantalla de encendido o arriba en la guía, y queda guardado.
+// Se elige en la página de inicio o arriba en la guía, y queda guardado.
 for (const box of document.querySelectorAll(".langs")) box.append(...Object.entries(LANGS).map(([code, name]) => {
   const b = document.createElement("button");
   b.type = "button"; b.dataset.lang = code; put(b, name, code);
@@ -651,7 +738,7 @@ for (const box of document.querySelectorAll(".langs")) box.append(...Object.entr
 }));
 function speak(code) {
   setLang(code); paintViews();
-  if (list.length) { fillDiscs(); paintSubs(); paintGuide(); }
+  if (list.length) { fillDiscs(); fillTiles(); paintSubs(); paintGuide(); }
 }
 speak(firstLang(saved.get("lang", null)));
 
@@ -665,7 +752,7 @@ function setBar(on) {
   run();
 }
 function wake(ms = 3500) {
-  if (tv.classList.contains("off")) return;
+  if (tv.classList.contains("off") || homeOpen()) return;
   clearTimeout(idleTimer);
   if ($("bar").inert) setBar(true);
   idleTimer = setTimeout(rest, ms);
@@ -697,6 +784,7 @@ const actions = {
     catch { toast(t("noFull")); }
   },
   guide: () => toggleGuide(),
+  home: () => toggleHome(),
 };
 for (const e of ["fullscreenchange", "webkitfullscreenchange"]) document.addEventListener(e, () => {
   const b = document.querySelector("[data-do=full]"), on = !!fullEl();
@@ -717,7 +805,7 @@ tv.addEventListener("click", e => {
 tv.addEventListener("pointermove", e => { if (e.pointerType === "mouse" && (e.movementX || e.movementY)) wake(); });
 tv.addEventListener("pointerdown", addWave);
 tv.addEventListener("pointerup", e => {
-  if (e.pointerType === "mouse") return;
+  if (e.pointerType === "mouse" || homeOpen()) return;
   // Con ondas, tocar seguido no esconde los controles: se van solos, y la imagen no sube y baja con cada toque.
   if (!now()?.waves && !$("bar").inert && !guideOpen() && !e.target.closest(".bar,.guide")) rest(); else wake(5000);
 });
@@ -725,9 +813,14 @@ tv.addEventListener("focusin", () => wake(6000));
 
 // Teclado y control remoto: las flechas recorren los botones y OK elige.
 addEventListener("keydown", e => {
-  if (tv.classList.contains("off") || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!$("start").inert) { // página de inicio
+    if (e.key.startsWith("Arrow")) { e.preventDefault(); moveInStart(e.key); }
+    else if (homeOpen() && ["Escape", "GoBack", "BrowserBack", "h", "H"].includes(e.key)) { e.preventDefault(); toggleHome(false); }
+    return;
+  }
   const k = e.key, onRange = document.activeElement === $("volume");
-  const keys = { n: "next", p: "prev", m: "mute", s: "subs", c: "subs", f: "full", g: "guide", MediaTrackNext: "next", MediaTrackPrevious: "prev", MediaPlayPause: "play", MediaPlay: "play", MediaPause: "play" };
+  const keys = { n: "next", p: "prev", m: "mute", s: "subs", c: "subs", f: "full", g: "guide", h: "home", MediaTrackNext: "next", MediaTrackPrevious: "prev", MediaPlayPause: "play", MediaPlay: "play", MediaPause: "play" };
   const todo = keys[k.length === 1 ? k.toLowerCase() : k];
   if (todo) { e.preventDefault(); actions[todo](); return wake(); }
   if (k === " " && document.activeElement?.tagName !== "BUTTON") { e.preventDefault(); actions.play(); return wake(); }
@@ -767,12 +860,7 @@ document.addEventListener("visibilitychange", () => {
 
 $("power").addEventListener("click", async () => {
   if (!list.length) { try { await ready; } catch { return location.reload(); } }
-  if (ctx) return;
-  openAudio();
-  setPlaying(true);
-  tv.classList.remove("off"); tv.classList.add("idle");
-  $("start").inert = true;
-  change(at);
+  if (!ctx) turnOn();
 });
 
 openStage();
