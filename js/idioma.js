@@ -4,7 +4,9 @@ export const LANGS = { es: "Español", ru: "Русский", it: "Italiano", en:
 
 const TEXTS = {
   es: {
-    tagline: "Un canal que pasa solo videos musicales, sin parar.", power: "Encender", language: "Idioma",
+    first: "¿Qué querés escuchar primero?", firstHow: "Tocá un cuadradito y empieza ese tema; después la programación sigue sola.", orPower: "Si preferís que elija el canal, tocá Encender.",
+    home: "Inicio: elegir un tema", closeHome: "Volver al video", discs: "Discos",
+    power: "Encender", language: "Idioma",
     loadError: "No se pudo cargar el canal. Revisá la conexión y volvé a tocar Encender.",
     musicError: "No se pudo cargar la música. Revisá la conexión y tocá reproducir.",
     prev: "Anterior", next: "Siguiente", play: "Reproducir", pause: "Pausar", mute: "Silenciar", unmute: "Activar sonido", volume: "Volumen",
@@ -16,7 +18,9 @@ const TEXTS = {
     tracks: { one: "tema", other: "temas" }, videos: { one: "video", other: "videos" }, views: { one: "vista", other: "vistas" },
   },
   ru: {
-    tagline: "Только музыкальные клипы, без остановки.", power: "Включить", language: "Язык",
+    first: "Что послушать сначала?", firstHow: "Нажмите на квадратик, и песня начнётся, а дальше программа пойдёт сама.", orPower: "Если хотите, чтобы выбрал канал, нажмите «Включить».",
+    home: "Главная: выбрать песню", closeHome: "Вернуться к видео", discs: "Альбомы",
+    power: "Включить", language: "Язык",
     loadError: "Не удалось загрузить канал. Проверьте соединение и снова нажмите «Включить».",
     musicError: "Не удалось загрузить музыку. Проверьте соединение и нажмите «Воспроизвести».",
     prev: "Предыдущая", next: "Следующая", play: "Воспроизвести", pause: "Пауза", mute: "Выключить звук", unmute: "Включить звук", volume: "Громкость",
@@ -28,7 +32,9 @@ const TEXTS = {
     tracks: { one: "трек", few: "трека", other: "треков" }, videos: { other: "видео" }, views: { one: "просмотр", few: "просмотра", other: "просмотров" },
   },
   it: {
-    tagline: "Un canale di soli video musicali, senza sosta.", power: "Accendi", language: "Lingua",
+    first: "Cosa vuoi ascoltare per primo?", firstHow: "Tocca un quadratino e parte quel brano; poi la programmazione continua da sola.", orPower: "Se preferisci che scelga il canale, tocca Accendi.",
+    home: "Inizio: scegli un brano", closeHome: "Torna al video", discs: "Album",
+    power: "Accendi", language: "Lingua",
     loadError: "Impossibile caricare il canale. Controlla la connessione e tocca di nuovo Accendi.",
     musicError: "Impossibile caricare la musica. Controlla la connessione e tocca Riproduci.",
     prev: "Precedente", next: "Successivo", play: "Riproduci", pause: "Pausa", mute: "Disattiva audio", unmute: "Attiva audio", volume: "Volume",
@@ -40,7 +46,9 @@ const TEXTS = {
     tracks: { one: "brano", other: "brani" }, videos: { other: "video" }, views: { one: "visualizzazione", other: "visualizzazioni" },
   },
   en: {
-    tagline: "A channel that plays nothing but music videos, nonstop.", power: "Turn on", language: "Language",
+    first: "What do you want to hear first?", firstHow: "Tap a square to start that track; after that the channel carries on by itself.", orPower: "To let the channel choose, press Turn on.",
+    home: "Home: choose a track", closeHome: "Back to the video", discs: "Albums",
+    power: "Turn on", language: "Language",
     loadError: "The channel couldn't load. Check your connection and press Turn on again.",
     musicError: "The music couldn't load. Check your connection and press play.",
     prev: "Previous", next: "Next", play: "Play", pause: "Pause", mute: "Mute", unmute: "Unmute", volume: "Volume",

@@ -5,6 +5,7 @@ Un canal que pasa solo videos musicales con audiospectrum, sin parar: 247 cancio
 Es una página aparte de [Fader TV](https://luisfader31.github.io/fadertv/). Los fondos y los subtítulos están copiados acá; la música se reproduce desde donde ya está publicada, así que esas páginas tienen que seguir en línea.
 
 - `index.html`, `tv.css`, `js/tv.js`: la pantalla, los controles y el audio.
+- Página de inicio: un cuadradito por tema, los videoclips primero y después cada disco. Al tocar uno empieza ese tema y sigue la programación de siempre, mezclada; Encender deja que elija el canal. El botón Inicio de los controles la vuelve a abrir sin cortar la música. Las miniaturas están en `escenas/mini/` y las hace `python3 tools/miniaturas.py ../videoclips`; hay que correrlo al sumar un fondo o un videoclip (si falta una, se ve el fondo entero recortado).
 - `js/scene.js`: el fondo animado y el espectro.
 - `data/catalog.json`: discos, fondos y canciones, en orden. Cada canción lleva su fondo (`scene`), su volumen (`gain`) y dónde termina (`out`).
 - `data/fondos.json`: los fondos que están solo acá, cuál va con cada canción y los discos agregados directamente al Spectrum. `tools/build.py` los aplica al catálogo.
@@ -15,7 +16,7 @@ Es una página aparte de [Fader TV](https://luisfader31.github.io/fadertv/). Los
 - `tears`, en un fondo de `data/fondos.json`: las lágrimas caen y dejan en la mesa un resplandor miel, llueve detrás de la ventana y la vela tiene llama (`js/lagrimas.js`). Está hecho a medida de `lagrimas-vivas`, el fondo de «Misterio en tus lágrimas». `like` nombra un fondo parecido, para que no salgan seguidos.
 - `wind`, en un fondo de `data/fondos.json`: nombra la imagen con el pelo y la falda, que se mueven con la brisa sobre el fondo quieto (`js/viento.js`). Está hecho a medida de `abrazo-viento`, el fondo de «Глубина любви», donde Natalia lleva una campera verde claro.
 - `tango`, en una canción: `"milonga"` o `"electro"`. Suma los efectos de Radio Tango (`js/tango.js`): una radio antigua que titila, cinta de película vieja al empezar y en cada cambio de ilustración (`sceneSequence`), y reflectores o, en `"electro"`, una bola de espejos. En los fondos `tango-…`, `zone` (centro y radios) y `move` dicen qué se mueve: el fuelle del bandoneón (`bellows`), la pareja (`couple`) o el brillo del vinilo (`vinyl`); `dial` es el lugar de la radio pintada, que se enciende en vez de la dibujada.
-- `js/idioma.js`: los textos de la interfaz en español, ruso, italiano e inglés. Al entrar usa el idioma del enlace (`?lang=ru`), el elegido antes o el del navegador; si no es ninguno de los cuatro, inglés. Se cambia en la pantalla de encendido o en la guía. Un texto nuevo lleva su clave en los cuatro. Los títulos y las letras de las canciones no se traducen.
+- `js/idioma.js`: los textos de la interfaz en español, ruso, italiano e inglés. Al entrar usa el idioma del enlace (`?lang=ru`), el elegido antes o el del navegador; si no es ninguno de los cuatro, inglés. Se cambia en la página de inicio o en la guía. Un texto nuevo lleva su clave en los cuatro. Los títulos y las letras de las canciones no se traducen.
 - `js/vistas.js`: las vistas de cada tema, que se ven en la barra y en la guía. Suma una cuando se reprodujeron 10 segundos, y solo en el sitio publicado. La cuenta la lleva [Abacus](https://v2.jasoncameron.dev/abacus), un servicio gratuito externo: un contador se borra si pasa seis meses sin que nadie abra ese tema. Si cambia el `src` de una canción, o el título o el disco de un videoclip sin `src`, su cuenta empieza de cero.
 - `subs/`: un verso por línea, `[desde, hasta, texto]` en segundos. Se puede corregir a mano.
 
@@ -23,7 +24,7 @@ Cuando cambie algo en el repo `fadertv`: `python3 tools/build.py ../fadertv`
 
 Para probarla en la compu: `python3 -m http.server 8000` y abrir http://localhost:8000
 
-Teclado: espacio pausa, N siguiente, P anterior, S subtítulos, M silencio, F pantalla completa, G guía. Con las flechas y Enter se maneja desde un control remoto.
+Teclado: espacio pausa, N siguiente, P anterior, S subtítulos, M silencio, F pantalla completa, G guía, H página de inicio. Con las flechas y Enter se maneja desde un control remoto.
 
 El espectro de cada disco puede llevar sus propios colores: `tones` en `data/fondos.json` (abajo, arriba y fader). «Maschera di Venezia» usa los tonos claros del vestido de Natalia, también en sus videoclips. Antes, «Dell'amore parliamo dopo» tenía las hebras rosas (`"spectrum": ["#c2246f", "#ff6fb1", "#ffdcee"]`) y «I tuoi occhi» el celeste de los ojos (`["#4a68b8", "#5aa6e6", "#cfe8ff"]`).
 
