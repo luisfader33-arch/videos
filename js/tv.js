@@ -6,7 +6,7 @@ import { createWateringCan } from "./regadera.js?v=1";
 import { createRadio, tangoAt } from "./tango.js?v=1";
 import { createViews } from "./vistas.js?v=2";
 import { askedSong, slugs, mayPlay } from "./enlace.js?v=1";
-import { LANGS, firstLang, setLang, t, counted, hour, say, label } from "./idioma.js?v=2";
+import { LANGS, firstLang, setLang, t, counted, hour, say, label } from "./idioma.js?v=categorias-1";
 
 const $ = id => document.getElementById(id);
 const tv = $("tv"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -614,45 +614,76 @@ function fillDiscs() {
   $("gDiscs").replaceChildren(item("mix", t("mix"), songs.length), ...(clips ? [item("clips", t("clips"), clips, "", "videos")] : []), ...discs.map((d, i) => item(i, d.title, songs.filter(s => s.disc === i).length, d.lang)));
 }
 // ── Inicio ─────────────────────────────────────────────────────────────────
-// Un cuadradito por tema: los videoclips primero y después cada disco. Se ve al entrar y con el botón Inicio.
+// Un cuadradito por categoría: los videoclips y cada disco. Se ve al entrar y con el botón Inicio.
 const homeOpen = () => tv.classList.contains("home");
 const stem = path => path.split("/").pop().replace(/\.\w+(\?.*)?$/, "");
+const shuffled = things => { const a = [...things]; for (let i = a.length; i > 1;) { const k = Math.floor(Math.random() * i--); [a[i], a[k]] = [a[k], a[i]]; } return a; };
+// Las imágenes de una categoría, sin repetir: [miniatura, fondo entero por si falta la miniatura].
+function pictures(songsIn) {
+  const all = new Map();
+  for (const s of songsIn.map(i => songs[i]))
+    for (const n of s.video ? [s.scene] : new Set([s.scene, ...(s.sceneSequence || []).map(c => c.scene)])) {
+      if (!scenes[n]) continue;
+      const whole = "escenas/" + scenes[n].image;
+      all.set(`escenas/mini/${stem(s.video || whole)}.webp`, whole);
+    }
+  return shuffled(all);
+}
+let tiles = []; // { b, box, pics, n }: el botón, su cuadro, sus imágenes y cuál se ve
 function fillTiles() {
-  const groups = [["clips", t("clips"), "", orderFor("clips"), "videos"], ...discs.map((d, i) => [i, d.title, d.lang, orderFor(i), "tracks"])].filter(g => g[3].length);
-  const make = (tag, name, props) => Object.assign(document.createElement(tag), { className: name || "" }, props);
-  $("jumps").replaceChildren(...groups.map(([key, name, lang]) => {
-    const b = make("button", "", { type: "button" });
-    b.dataset.jump = key; put(b, name, lang); return b;
-  }));
-  $("tiles").replaceChildren(...groups.map(([key, name, lang, songsIn, what]) => {
-    const box = make("section"), head = make("h3"), title = make("span"), grid = make("div", "grid"), used = {};
-    box.id = "tiles-" + key;
-    put(title, name, lang); head.append(title, make("small", "", { textContent: counted(songsIn.length, what) }));
-    let before = "";
-    grid.append(...songsIn.map(i => {
-      const s = songs[i], b = make("button", "tile", { type: "button" }), img = make("img", "", { alt: "", loading: "lazy", decoding: "async", width: 360, height: 360 }), text = make("b");
-      // Un tema con varias ilustraciones muestra la que menos se repite en su disco.
-      const options = [...new Set([s.scene, ...(s.sceneSequence || []).map(c => c.scene)])].filter(n => scenes[n]);
-      const free = options.filter(n => n !== before);
-      const scene = (free.length ? free : options).reduce((a, n) => (used[n] || 0) < (used[a] || 0) ? n : a);
-      if (!s.video) { used[scene] = (used[scene] || 0) + 1; before = scene; }
-      const whole = "escenas/" + scenes[scene].image;
-      img.addEventListener("error", () => { img.src = whole; }, { once: true });
-      img.src = `escenas/mini/${stem(s.video || whole)}.webp`;
-      b.dataset.song = i; put(text, s.title, discs[s.disc].lang);
-      b.append(img, text); return b;
-    }));
-    box.append(head, grid); return box;
+  // Un disco que es solo videoclips ya está en el cuadradito de los videoclips.
+  const groups = [["clips", t("clips"), "", "videos"], ...discs.map((d, i) => [i, d.title, d.lang, "tracks"])]
+    .map(g => [...g, orderFor(g[0])]).filter(([key, , , , all]) => all.length && (key === "clips" || all.some(i => !songs[i].video)));
+  tiles = [];
+  $("tiles").replaceChildren(...groups.map(([key, name, lang, what, all]) => {
+    const b = document.createElement("button"), box = document.createElement("span"), text = document.createElement("b"), count = document.createElement("small");
+    b.type = "button"; b.className = "tile"; b.dataset.group = key; box.className = "pic";
+    put(text, name, lang); count.textContent = counted(all.length, what);
+    b.append(box, text, count);
+    const tile = { b, box, pics: pictures(all), n: -1 };
+    tiles.push(tile); turnPicture(tile);
+    return b;
   }));
   markTile();
 }
-function markTile() {
-  document.querySelectorAll("[data-song]").forEach(b => { if (ctx && +b.dataset.song === list[at]) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
+// Pasa a la imagen siguiente que no se esté viendo en otro cuadradito; entra de a poco sobre la anterior.
+function turnPicture(tile) {
+  const { box, pics } = tile, seen = new Set(tiles.filter(o => o.n >= 0).map(o => o.pics[o.n][0]));
+  let n = -1;
+  for (let k = 1; k <= pics.length && n < 0; k++) if (!seen.has(pics[(tile.n + k) % pics.length][0])) n = (tile.n + k) % pics.length;
+  if (n < 0) { if (tile.n >= 0) return; n = 0; }
+  tile.n = n;
+  const [mini, whole] = pics[n], img = new Image(360, 360), first = !box.children.length;
+  img.alt = ""; img.decoding = "async"; img.className = first ? "" : "in";
+  img.addEventListener("error", () => { img.src = whole; }, { once: true });
+  img.addEventListener("load", () => { if (!first) { box.append(img); setTimeout(() => { while (box.children.length > 1 && box.firstChild !== img) box.firstChild.remove(); }, 1300); } }, { once: true });
+  img.src = mini;
+  if (first) box.append(img);
+}
+// Se alternan de a uno, por turnos, y solo mientras se ve el inicio.
+let queue = [];
+if (!still) setInterval(() => {
+  if (document.hidden || $("start").inert || $("start").classList.contains("one") || !tiles.length) return;
+  queue = queue.filter(x => tiles.includes(x));
+  if (!queue.length) queue = shuffled(tiles.filter(x => x.pics.length > 1));
+  if (queue.length) turnPicture(queue.pop());
+}, 700);
+function markTile() { // el que suena
+  const s = ctx && now(), key = s && (tiles.some(x => x.b.dataset.group === String(s.disc)) ? String(s.disc) : "clips");
+  for (const { b } of tiles) if (b.dataset.group === key) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+}
+// Suena la categoría elegida (los discos en su orden, los videoclips mezclados) y después sigue la programación de siempre.
+function startGroup(key) {
+  const first = key === "clips" ? shuffled(orderFor(key)) : orderFor(key), has = new Set(first);
+  begin([...first, ...orderFor("mix").filter(i => !has.has(i))]);
 }
 // Empieza el tema elegido y después sigue la programación de siempre, todo mezclado.
 function startWith(i) {
   const mix = orderFor("mix"), k = mix.indexOf(i);
-  channel = "mix"; list = [...mix.slice(k), ...mix.slice(0, k)];
+  begin([...mix.slice(k), ...mix.slice(0, k)]);
+}
+function begin(order) {
+  channel = "mix"; list = order;
   if (!ctx) return turnOn();
   toggleHome(false);
   if (!playing) setPlaying(true);
@@ -691,26 +722,22 @@ $("start").addEventListener("click", e => {
   if (!b) return;
   if (b.dataset.home) { e.stopPropagation(); toggleHome(false); }
   else if (b.dataset.song) { e.stopPropagation(); startWith(+b.dataset.song); }
-  else if (b.dataset.jump) $("tiles-" + b.dataset.jump).scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
+  else if (b.dataset.group) { e.stopPropagation(); startGroup(b.dataset.group === "clips" ? "clips" : +b.dataset.group); }
 });
-// Con las flechas se pasa al botón más cercano en esa dirección; entre cuadraditos, primero otro cuadradito.
+// Con las flechas se pasa al botón más cercano en esa dirección.
 function moveInStart(k) {
   const all = [...$("start").querySelectorAll("button")].filter(b => b.offsetParent), from = document.activeElement;
   let to;
-  if (!all.includes(from)) to = all.find(b => b.id === "power") || all.find(b => b.dataset.song);
+  if (!all.includes(from)) to = all.find(b => b.id === "power") || all.find(b => b.matches("#asked, .tile"));
   else {
     const a = from.getBoundingClientRect(), mid = r => (r.left + r.right) / 2, side = k === "ArrowLeft" || k === "ArrowRight", sign = k === "ArrowRight" || k === "ArrowDown" ? 1 : -1;
-    const near = among => {
-      let best = null, least = Infinity;
-      for (const b of among) {
-        const r = b.getBoundingClientRect(), ahead = side ? (mid(r) - mid(a)) * sign : sign > 0 ? r.top - a.bottom : a.top - r.bottom;
-        if (b === from || ahead < (side ? 1 : -2) || (side && (r.top > a.bottom - 4 || r.bottom < a.top + 4))) continue;
-        const far = side ? ahead : ahead * 4 + Math.abs(mid(r) - mid(a));
-        if (far < least) { least = far; best = b; }
-      }
-      return best;
-    };
-    to = (from.dataset.song && near(all.filter(b => b.dataset.song))) || (!(from.dataset.song && side) && near(all));
+    let least = Infinity;
+    for (const b of all) {
+      const r = b.getBoundingClientRect(), ahead = side ? (mid(r) - mid(a)) * sign : sign > 0 ? r.top - a.bottom : a.top - r.bottom;
+      if (b === from || ahead < (side ? 1 : -2) || (side && (r.top > a.bottom - 4 || r.bottom < a.top + 4))) continue;
+      const far = side ? ahead : ahead * 4 + Math.abs(mid(r) - mid(a));
+      if (far < least) { least = far; to = b; }
+    }
   }
   if (to) { to.focus({ preventScroll: true }); to.scrollIntoView({ block: "nearest", inline: "nearest" }); }
 }
