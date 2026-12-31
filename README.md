@@ -6,6 +6,7 @@ Es una página aparte de [Fader TV](https://luisfader31.github.io/fadertv/). Los
 
 - `index.html`, `tv.css`, `js/tv.js`: la pantalla, los controles y el audio.
 - Página de inicio: un cuadradito por tema, los videoclips primero y después cada disco. Al tocar uno empieza ese tema y sigue la programación de siempre, mezclada; Encender deja que elija el canal. El botón Inicio de los controles la vuelve a abrir sin cortar la música. Las miniaturas están en `escenas/mini/` y las hace `python3 tools/miniaturas.py ../videoclips`; hay que correrlo al sumar un fondo o un videoclip (si falta una, se ve el fondo entero recortado).
+- Enlace directo a un tema: `?tema=` y el título en minúsculas, sin acentos ni signos, con guiones y el cirílico en letras latinas (`?tema=perche-mi-hai-baciato`, `?tema=sudba`). Se ve ese tema y arranca con un toque, o solo si el navegador lo permite; después sigue la mezcla. Si dos temas se llaman igual, el segundo lleva también el disco. Un nombre que no existe abre el inicio. Está en `js/enlace.js`.
 - `js/scene.js`: el fondo animado y el espectro.
 - `data/catalog.json`: discos, fondos y canciones, en orden. Cada canción lleva su fondo (`scene`), su volumen (`gain`) y dónde termina (`out`).
 - `data/fondos.json`: los fondos que están solo acá, cuál va con cada canción y los discos agregados directamente al Spectrum. `tools/build.py` los aplica al catálogo.

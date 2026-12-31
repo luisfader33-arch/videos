@@ -5,6 +5,7 @@ import { createStage, cameraAt, loadImage, BARS, WAVES, WAVE_LIFE } from "./scen
 import { createWateringCan } from "./regadera.js?v=1";
 import { createRadio, tangoAt } from "./tango.js?v=1";
 import { createViews } from "./vistas.js?v=2";
+import { askedSong, slugs, mayPlay } from "./enlace.js?v=1";
 import { LANGS, firstLang, setLang, t, counted, hour, say, label } from "./idioma.js?v=2";
 
 const $ = id => document.getElementById(id);
@@ -47,8 +48,9 @@ const ready = (async () => {
   list = orderFor("mix");
   setScene(now().scene);
   fillDiscs(); fillTiles();
+  openLink();
 })();
-ready.catch(() => { say($("startNote"), "loadError"); });
+ready.catch(() => { $("start").classList.remove("one"); say($("startNote"), "loadError"); });
 
 // Mezcla todo sin repetir el mismo fondo dos veces seguidas.
 function orderFor(what) {
@@ -656,11 +658,26 @@ function startWith(i) {
   if (!playing) setPlaying(true);
   change(0);
 }
+// Con un enlace directo (?tema=…) se ve solo ese tema; arranca solo si el navegador lo permite y, si no, con un toque.
+const asked = askedSong();
+$("start").classList.toggle("one", !!asked);
+async function openLink() {
+  const i = asked ? slugs(songs, discs).indexOf(asked) : -1;
+  if (ctx || i < 0) return $("start").classList.remove("one"); // un nombre que no existe abre el inicio de siempre
+  const s = songs[i], b = $("asked"), whole = "escenas/" + scenes[s.scene].image, img = b.querySelector("img");
+  img.addEventListener("error", () => { img.src = whole; }, { once: true });
+  img.src = `escenas/mini/${stem(s.video || whole)}.webp`;
+  put(b.querySelector("b"), s.title, discs[s.disc].lang);
+  b.dataset.song = i; b.hidden = false;
+  setScene(s.scene);
+  if (!document.hidden && await mayPlay() && !ctx) startWith(i);
+}
 function turnOn() {
   openAudio();
   setPlaying(true);
   tv.classList.remove("off"); tv.classList.add("idle");
   $("start").inert = true;
+  $("start").classList.remove("one"); $("asked").hidden = true;
   change(at);
 }
 function toggleHome(on = !homeOpen()) {
@@ -670,7 +687,7 @@ function toggleHome(on = !homeOpen()) {
   else wake();
 }
 $("start").addEventListener("click", e => {
-  const b = e.target.closest("button");
+  const b = e.target.closest("button") || ($("start").classList.contains("one") && !$("asked").hidden && $("asked")); // con un enlace directo vale tocar en cualquier parte
   if (!b) return;
   if (b.dataset.home) { e.stopPropagation(); toggleHome(false); }
   else if (b.dataset.song) { e.stopPropagation(); startWith(+b.dataset.song); }
