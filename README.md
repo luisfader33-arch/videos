@@ -1,8 +1,8 @@
 # Fader Tv Spectrum
 
-Un canal que pasa solo videos musicales con audiospectrum, sin parar: 248 canciones de 17 discos, con su fondo en movimiento y 133 con subtítulos.
+Un canal que pasa solo videos musicales con audiospectrum, sin parar: 249 canciones de 18 discos, con su fondo en movimiento y 134 con subtítulos.
 
-Es una página aparte de [Fader TV](https://luisfader31.github.io/fadertv/). Los fondos y los subtítulos están copiados acá; la música se reproduce desde donde ya está publicada, así que esas páginas tienen que seguir en línea.
+Es una página aparte de [Fader TV](https://luisfader31.github.io/fadertv/). Los fondos y los subtítulos están copiados acá; la música se reproduce desde donde ya está publicada, así que esas páginas tienen que seguir en línea. Los temas que no están en otra página van en `audio/`.
 
 - `index.html`, `tv.css`, `js/tv.js`: la pantalla, los controles y el audio.
 - Página de inicio: un cuadradito por categoría, los videoclips en uno solo y después cada disco, con sus imágenes alternándose (un disco que es solo videoclips no lleva el suyo). Al tocar uno suena esa categoría y después sigue la programación de siempre, mezclada; Encender deja que elija el canal. El botón Inicio de los controles la vuelve a abrir sin cortar la música. Las miniaturas están en `escenas/mini/` y las hace `python3 tools/miniaturas.py ../videoclips`; hay que correrlo al sumar un fondo o un videoclip (si falta una, se ve el fondo entero recortado).
@@ -39,3 +39,5 @@ El espectro de cada disco puede llevar sus propios colores: `tones` en `data/fon
 «Ladro di cuori» incluye las cuatro canciones de la novela publicadas en `luisfader/luisfadermusica`, con cuatro ilustraciones de la novela como fondos. Las letras de las tres primeras son las del sitio musical; la de «Tu sei il mio segreto» se transcribió automáticamente y puede requerir corrección.
 
 «Radio Tango», «Electrotango» y «Antitango» traen 58 temas propios de Luis de [Radio Tango](https://luisfader.github.io/radiofader/tango/), con seis ilustraciones de esa radio. Quedan afuera la Guardia Vieja y los «Tangos de siempre» (grabaciones de otros), el folklore de «Tradición» con sus ilustraciones, y «Mujer intrigadora», que ya estaba como videoclip y aparece en «Antitango».
+
+«Amore d'inverno», de la novela del mismo nombre, empieza con «Stella d'inverno»: el MP3 está en `audio/`, el fondo es la ilustración de Luis en la galería del castillo, con nieve y atardecer detrás de los arcos, y la letra es la original con los tiempos de Suno, corridos 4 segundos por el silencio del comienzo.

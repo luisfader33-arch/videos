@@ -20,7 +20,7 @@ CENTER = {
     "horizonte-09": .35, "horizonte-11": .38, "horizonte-12": .6, "horizonte-13": .55, "horizonte-14": .45, "horizonte-15": .45,
     "horizonte-16": .62, "horizonte-18": .45, "horizonte-19": .3, "horizonte-marta-final": .6, "horizonte-marta": .55,
     "horizonte-oxana-amanecer": .37, "horizonte-oxana-bunker": .35, "horizonte-oxana-invierno": .4, "horizonte-oxana-piano": .4,
-    "horizonte-tarakan": .65, "invernadero": .6, "ladro-02-villa": .45, "ladro-03-notte": .45, "lago": .3, "luna": .35, "mar": .3,
+    "horizonte-tarakan": .65, "invernadero": .6, "inverno-galleria": .47, "ladro-02-villa": .45, "ladro-03-notte": .45, "lago": .3, "luna": .35, "mar": .3,
     "mate": .4, "mural": .6, "museo": .35, "occhi": .35, "piano": .3, "pista": .28, "plaza": .35, "puente": .72, "rio": .28,
     "secreto": .42, "sinea-05": .4, "sinea-06": .4, "sinea-07": .45, "sudba-escena-01": .45, "sudba-escena-02": .45, "sudba-escena-04": .55,
     "sudba-escena-05": .55, "tango-alicia-bandoneon": .6, "tango-folclore-01": .45, "tango-natalia-fader-cafe": .35,
