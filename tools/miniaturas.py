@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Hace los cuadraditos de la página de inicio: una miniatura por fondo y una por videoclip, en escenas/mini/.
+Con los mismos cuadros hace las imágenes de la vista previa de Telegram (escenas/portada/) y las páginas de enlace (t/, con Node).
 
 Uso: python3 tools/miniaturas.py [carpeta del repo videoclips]     (necesita Pillow y ffmpeg)
 Solo hace los que faltan; para rehacer uno, borrarlo antes. Sin miniatura, el canal muestra el fondo entero recortado.
@@ -11,6 +12,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 CLIPS = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT.parent / "videoclips")
 OUT, SIZE = ROOT / "escenas/mini", 360
+COVER = ROOT / "escenas/portada"
 
 # Dónde están los personajes, de 0 (izquierda) a 1 (derecha). El que no está acá se recorta al medio.
 CENTER = {
@@ -46,21 +48,40 @@ def save(image, name, center, tall=1):
     print(name)
 
 
+def cover(image, name):
+    """1200x630, la medida de las vistas previas. Si la ilustración es más alta, se corta más abajo que arriba."""
+    w, h = image.size
+    tall = min(h, round(w * 630 / 1200)); wide = min(w, round(h * 1200 / 630))
+    x, y = (w - wide) // 2, round((h - tall) * .2)
+    image.convert("RGB").crop((x, y, x + wide, y + tall)).resize((1200, 630), Image.LANCZOS).save(COVER / f"{name}.jpg", quality=80, optimize=True, progressive=True)
+    print(name, "(portada)")
+
+
 OUT.mkdir(exist_ok=True)
+COVER.mkdir(exist_ok=True)
 catalog = json.loads((ROOT / "data/catalog.json").read_text())
 names = {n for s in catalog["songs"] for n in [s["scene"], *(c["scene"] for c in s.get("sceneSequence", []))]}
 for file in sorted({catalog["scenes"][n]["image"] for n in names}):
     name = Path(file).stem
     if not (OUT / f"{name}.webp").exists():
         save(Image.open(ROOT / "escenas" / file), name, CENTER.get(name, .5))
+    if not (COVER / f"{name}.jpg").exists():
+        cover(Image.open(ROOT / "escenas" / file), name)
 for v in json.loads((ROOT / "data/videos.json").read_text()):
     name = Path(re.sub(r"\?.*", "", v["video"])).stem
-    if (OUT / f"{name}.webp").exists():
+    mini, big = not (OUT / f"{name}.webp").exists(), not (COVER / f"{name}.jpg").exists()
+    if not mini and not big:
         continue
     file = (CLIPS if v["video"].startswith("http") else ROOT) / "clips" / f"{name}.mp4"
     if not file.exists():
-        print("FALTA", file, file=sys.stderr)
-        continue
+        if not v["video"].startswith("http"):
+            print("FALTA", file, file=sys.stderr)
+            continue
+        file = v["video"]  # sin la carpeta del repo videoclips, el cuadro se toma del sitio
     when, center = FRAME.get(name, (.3, .5))
     shot = subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-ss", str(v["seconds"] * when), "-i", str(file), "-frames:v", "1", "-f", "image2pipe", "-c:v", "png", "-"], capture_output=True, check=True).stdout
-    save(Image.open(io.BytesIO(shot)), name, center, .84)
+    if mini:
+        save(Image.open(io.BytesIO(shot)), name, center, .84)
+    if big:
+        cover(Image.open(io.BytesIO(shot)), name)
+subprocess.run(["node", str(ROOT / "tools/enlaces.mjs")], check=True)
