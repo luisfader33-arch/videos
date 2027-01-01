@@ -336,5 +336,26 @@
     "seconds": 160,
     "gain": 1,
     "out": 159.5
+  },
+  {
+    "title": "Non stanotte",
+    "album": {
+      "title": "Maschera di Venezia",
+      "lang": "it",
+      "author": "Luis Fader"
+    },
+    "video": "https://luisfader.github.io/videoclips/clips/non-stanotte.mp4",
+    "whole": true,
+    "low": 0.75,
+    "spectrum": [
+      "#93a0f7",
+      "#c3cbff",
+      "#f6f4ff"
+    ],
+    "scene": "luna",
+    "subs": "clip-non-stanotte.json",
+    "seconds": 249,
+    "gain": 0.93,
+    "out": 249
   }
 ]
