@@ -119,6 +119,16 @@
       "title": "Antitango",
       "lang": "es",
       "author": "Luis Fader"
+    },
+    {
+      "title": "Amore d'inverno",
+      "lang": "it",
+      "author": "Roberto Fader",
+      "tones": [
+        "#3f63b5",
+        "#8fc3f2",
+        "#f4fbff"
+      ]
     }
   ],
   "scenes": {
@@ -5266,6 +5276,63 @@
           1
         ]
       ]
+    },
+    "inverno-galleria": {
+      "image": "inverno-galleria.webp",
+      "mask": "inverno-galleria-mascara.webp",
+      "effect": "snow",
+      "snow": 190,
+      "focus": [
+        0.38,
+        0.64
+      ],
+      "light": [
+        [
+          0,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ],
+        [
+          0.35,
+          [
+            0.96,
+            0.9,
+            0.98
+          ],
+          1.05
+        ],
+        [
+          0.6,
+          [
+            0.66,
+            0.74,
+            0.98
+          ],
+          1.15
+        ],
+        [
+          0.8,
+          [
+            0.72,
+            0.8,
+            1.02
+          ],
+          1.1
+        ],
+        [
+          1,
+          [
+            1.03,
+            1,
+            0.98
+          ],
+          1
+        ]
+      ]
     }
   },
   "songs": [
@@ -8964,6 +9031,17 @@
         "#ffe9cf"
       ],
       "disc": 16
+    },
+    {
+      "title": "Stella d'inverno",
+      "src": "audio/stella-d-inverno.mp3",
+      "seconds": 221,
+      "scene": "inverno-galleria",
+      "subs": "inverno-03-stella-d-inverno.json",
+      "gain": 0.902,
+      "in": 3.82,
+      "out": 219.33,
+      "disc": 17
     }
   ]
 }
