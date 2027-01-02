@@ -1,7 +1,8 @@
 import { createRainEffects } from "./lluvia-effects.js?v=1";
+import { createStolkoEffects } from "./stolko-effects.js?v=1";
 import { videoSource } from "./stretta-hd.js";
 // Fader Tv Spectrum: pasa las canciones una tras otra, con su escena, su espectro y su letra.
-import { createStage, cameraAt, loadImage, BARS, WAVES, WAVE_LIFE } from "./scene.js?v=risatomat-1";
+import { createStage, cameraAt, loadImage, BARS, WAVES, WAVE_LIFE } from "./scene.js?v=stolko-dissolve-1";
 import { createWateringCan } from "./regadera.js?v=1";
 import { createRadio, tangoAt } from "./tango.js?v=1";
 import { createViews } from "./vistas.js?v=2";
@@ -499,6 +500,9 @@ function addWave(e) {
   run();
 }
 function setScene(name) {
+  const priorName = sceneName;
+  const fallbackFade = !stage && !still && !changing && stolkoFx.active(priorName) && stolkoFx.active(name) && priorName !== name;
+  const finishFade = stolkoFx.fallback(fallbackFade ? scenes[priorName].image : null);
   sceneName = name; seed = (list[at] * .618) % 1;
   baci = name === "bacio" && now()?.subs === "maschera-06-baci-fantasma.json";
   tv.classList.toggle("baci", baci);
@@ -507,8 +511,9 @@ function setScene(name) {
   $("scene").style.backgroundImage = `url("escenas/${s.image}")`;
   $("scene").classList.toggle("safe-frame", !!s.safeFrame);
   $("scene").style.backgroundPosition = s.safeFrame ? "center" : `${s.focus[0] * 60}% 30%`;
-  sceneReady = (stage ? stage.show(s, "escenas/") : loadImage("escenas/" + s.image)).then(() => { if (!frameId) draw(); run(); }).catch(() => { stage = null; canvas.remove(); });
+  sceneReady = (stage ? stage.show(s, "escenas/", !still && !changing) : loadImage("escenas/" + s.image)).then(() => { finishFade(); if (!frameId) draw(); run(); }).catch(() => { finishFade(); stage = null; canvas.remove(); });
 }
+const stolkoFx = createStolkoEffects($("scene"));
 const drawRain = createRainEffects($("scene")), can = createWateringCan($("scene")), drawRadio = createRadio($("radio"));
 function draw(dt = 0) {
   const song = now();
@@ -554,9 +559,12 @@ function draw(dt = 0) {
   if (clip) drawClip();
   else if (front) drawFront();
   if (!clip && cover < 1 && stage?.ready) stage.draw({ time: still ? 0 : clock, progress: el && now() ? el.currentTime / length() : 0, bass: still ? 0 : bass, bars, peaks, box: front ? [box[0], 3, box[2], box[3]] : box, seed, tones: tones(), waves: now()?.waves && waves, calm: still, tango });
+  const displayedScene = stage?.image?.replace(/\.webp$/, "") || sceneName;
+  const dissolveState = stage?.transition;
+  stolkoFx.draw(!clip && cover < 1 && !still ? displayedScene : null, songTime, bass, dissolveState);
   const own = scenes[sceneName], laughs = !!own?.laughs && !clip && !still && cover < 1 && !!stage?.ready && !tv.classList.contains("off");
   const laughing = can.draw({ on: laughs, cam: laughs && cameraAt(clock, tv.clientWidth / tv.clientHeight, own.focus, seed, own.safeFrame, own.ratio, own.rise), time: songTime, dt, bass, playing: playing && !changing, width: tv.clientWidth, height: tv.clientHeight });
-  return laughing || peak > .004 || lift !== goal || waves.length > 0;
+  return !!stage?.transition || laughing || peak > .004 || lift !== goal || waves.length > 0;
 }
 function frame(t) {
   frameId = requestAnimationFrame(frame);
@@ -569,7 +577,7 @@ function frame(t) {
   if (raw < 300 && ++count) slow += raw;
   if (count === 60) { if (slow / 60 > 42 && quality > .5) { quality *= .75; fit(); } count = slow = 0; }
 }
-function run() { if (!frameId && !document.hidden && (stage || clip || now()?.visualClip)) { last = performance.now(); count = slow = 0; frameId = requestAnimationFrame(frame); } }
+function run() { if (!frameId && !document.hidden && (stage || clip || now()?.visualClip || stolkoFx.active(sceneName))) { last = performance.now(); count = slow = 0; frameId = requestAnimationFrame(frame); } }
 
 // ── Lo que se lee ──────────────────────────────────────────────────────────
 let cardTimer = 0, toastTimer = 0;
@@ -926,3 +934,4 @@ new ResizeObserver(() => { fit(); if (!tv.classList.contains("off")) tv.style.se
 
 // Para las pruebas automáticas.
 window.faderTV = { get state() { return { at, song: now(), list, channel, playing, changing, live, time: deck()?.el.currentTime, bars, peaks, quality, ctx: ctx?.state, scene: sceneName, stage: !!stage?.ready, clip: clip?.currentSrc }; }, go: i => { list = songs.map((_, k) => k); return change(i); }, get audio() { return deck()?.el; } };
+

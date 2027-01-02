@@ -24,6 +24,10 @@ precision mediump float;
 #endif
 varying vec2 seen, scr; // punto de la imagen y punto de la pantalla
 uniform sampler2D img, mask;
+#ifdef STOLKO_DISSOLVE
+uniform sampler2D previousImg;
+uniform float dissolve;
+#endif
 uniform vec3 tint;      // color del ambiente según el momento
 uniform float t, lamp, hor;  // segundos, brillo de las luces, altura del horizonte
 uniform vec3 bolt;       // relámpago: fuerza y posición
@@ -156,6 +160,12 @@ void main() {
                  texture2D(img, clamp(edge - vec2(.018, .025), vec2(0.), vec2(1.))).rgb) / 3.;
     o = mix(o, mix(fill * .35, vec3(.025, .04, .075), smoothstep(.015, .18, outside)), smoothstep(0., .045, outside));
   }
+#ifdef STOLKO_DISSOLVE
+  // Mezcla de imágenes antes del espectro: los faders y la letra siguen vivos.
+  vec3 before = texture2D(previousImg, clamp(v, vec2(.015), vec2(.985))).rgb;
+  if (outside > 0.) before = mix(before, mix(before * .35, vec3(.025,.04,.075), smoothstep(.015,.18,outside)), smoothstep(0.,.045,outside));
+  o = mix(before, o, dissolve);
+#endif
   // Bordes y piso más oscuros, como en el cine: ahí van el espectro y los subtítulos.
   vec2 e = scr - .5;
   o *= (1. - .55 * smoothstep(.5, 1., scr.y)) * (1. - .5 * dot(e, e));
@@ -346,13 +356,14 @@ export function createStage(canvas) {
     if (u.img) gl.uniform1i(u.img, 0);
     if (u.mask) gl.uniform1i(u.mask, 1);
     if (u.loose) gl.uniform1i(u.loose, 2);
+    if (u.previousImg) gl.uniform1i(u.previousImg, 3);
     return programs[key] = { prog, u };
   }
   const buffer = data => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW); return b; };
   const quad = buffer([0, 0, 2, 0, 0, 2]), seeds = buffer(Array.from({ length: 256 }, (_, i) => i + 1));
   gl.enableVertexAttribArray(0); // los dos programas tienen un solo atributo
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-  const textures = [0, 1, 2].map(i => {
+  const textures = [0, 1, 2, 3].map(i => {
     const x = gl.createTexture();
     gl.activeTexture(gl.TEXTURE0 + i);
     gl.bindTexture(gl.TEXTURE_2D, x);
@@ -360,16 +371,36 @@ export function createStage(canvas) {
     return x;
   });
 
-  let scene = null, wanted = null;
+  let scene = null, wanted = null, lastPicture = null, fadeFrom = null, fadeStart = 0;
+  const isStolko = s => /^stolko-lyubvi-\d{2}\.webp$/.test(s?.image || "");
+  const transition = () => {
+    if (!fadeFrom) return null;
+    const k = Math.min(1, Math.max(0, (performance.now() - fadeStart) / 1650));
+    if (k >= 1) { fadeFrom = null; return null; }
+    return { previous: fadeFrom, mix: k * k * (3 - 2 * k) };
+  };
   return {
     get ready() { return !!scene; },
+    get image() { return scene?.image; },
+    get transition() { return transition(); },
     // Pone una escena. Si se pide otra antes de que cargue, gana la última.
-    async show(next, dir) {
+    async show(next, dir, animate = true) {
       if (wanted === next) return;
       wanted = next;
       const pics = await Promise.all([next.image, next.mask, ...(next.wind ? [next.wind] : [])].map(f => loadImage(dir + f)));
       if (wanted !== next) return;
-      const define = ({ snow: "#define SNOW\n", window: "#define SNOW\n", rain: "#define SKY\n#define RAIN\n", clouds: "#define SKY\n", ash: "#define SKY\n#define ASH\n", dust: "#define DUST\n" }[next.effect] || "") + (next.tears ? "#define TEARS\n" : "") + (next.wind ? "#define WIND\n" : "");
+      const isClipScene = isStolko(next);
+      const shouldFade = animate && isClipScene && isStolko(scene) && lastPicture && scene.image !== next.image;
+      fadeFrom = shouldFade ? scene.image.replace(/\.webp$/, "") : null;
+      fadeStart = performance.now();
+      if (isClipScene) {
+        gl.activeTexture(gl.TEXTURE3);
+        gl.bindTexture(gl.TEXTURE_2D, textures[3]);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, shouldFade ? lastPicture : pics[0]);
+      }
+      lastPicture = pics[0];
+      const define = ({ snow: "#define SNOW\n", window: "#define SNOW\n", rain: "#define SKY\n#define RAIN\n", clouds: "#define SKY\n", ash: "#define SKY\n#define ASH\n", dust: "#define DUST\n" }[next.effect] || "") + (next.tears ? "#define TEARS\n" : "") + (next.wind ? "#define WIND\n" : "") + (isClipScene ? "#define STOLKO_DISSOLVE\n" : "");
       const count = Math.min(256, next.drops || next.snow || next.dust || next.leaves || next.ash || 0);
       const back = program("back", VERT, FRAG, define), fall = count ? program("fall", FALL_VERT, FALL_FRAG, next.effect === "window" ? "#define RAIN\n#define CALM\n#define GLASS\n" : (next.calm ? "#define CALM\n" : "") + define) : null;
       pics.forEach((pic, i) => {
@@ -390,6 +421,7 @@ export function createStage(canvas) {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.useProgram(back.prog);
       gl.uniform3fv(back.u.tint, l.tint);
+      if (back.u.dissolve) gl.uniform1f(back.u.dissolve, calm ? 1 : (transition()?.mix ?? 1));
       gl.uniform1f(back.u.lamp, l.lamp + bass * .5);
       gl.uniform1f(back.u.t, time);
       gl.uniform1f(back.u.hor, scene.horizon || 0);
@@ -435,3 +467,4 @@ export function createStage(canvas) {
     destroy() { wanted = scene = null; gl.getExtension("WEBGL_lose_context")?.loseContext(); },
   };
 }
+
