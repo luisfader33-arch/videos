@@ -5333,6 +5333,606 @@
           1
         ]
       ]
+    },
+    "stolko-lyubvi-01": {
+      "image": "stolko-lyubvi-01.webp",
+      "mask": "utrom-mascara.webp",
+      "effect": "still",
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "light": [
+        [
+          0,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ],
+        [
+          1,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ]
+      ],
+      "safeFrame": true
+    },
+    "stolko-lyubvi-02": {
+      "image": "stolko-lyubvi-02.webp",
+      "mask": "utrom-mascara.webp",
+      "effect": "still",
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "light": [
+        [
+          0,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ],
+        [
+          1,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ]
+      ],
+      "safeFrame": true
+    },
+    "stolko-lyubvi-03": {
+      "image": "stolko-lyubvi-03.webp",
+      "mask": "utrom-mascara.webp",
+      "effect": "still",
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "light": [
+        [
+          0,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ],
+        [
+          1,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ]
+      ],
+      "safeFrame": true
+    },
+    "stolko-lyubvi-04": {
+      "image": "stolko-lyubvi-04.webp",
+      "mask": "utrom-mascara.webp",
+      "effect": "still",
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "light": [
+        [
+          0,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ],
+        [
+          1,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ]
+      ],
+      "safeFrame": true
+    },
+    "stolko-lyubvi-05": {
+      "image": "stolko-lyubvi-05.webp",
+      "mask": "utrom-mascara.webp",
+      "effect": "still",
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "light": [
+        [
+          0,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ],
+        [
+          1,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ]
+      ],
+      "safeFrame": true
+    },
+    "stolko-lyubvi-06": {
+      "image": "stolko-lyubvi-06.webp",
+      "mask": "utrom-mascara.webp",
+      "effect": "still",
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "light": [
+        [
+          0,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ],
+        [
+          1,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ]
+      ],
+      "safeFrame": true
+    },
+    "stolko-lyubvi-07": {
+      "image": "stolko-lyubvi-07.webp",
+      "mask": "utrom-mascara.webp",
+      "effect": "still",
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "light": [
+        [
+          0,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ],
+        [
+          1,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ]
+      ],
+      "safeFrame": true
+    },
+    "stolko-lyubvi-08": {
+      "image": "stolko-lyubvi-08.webp",
+      "mask": "utrom-mascara.webp",
+      "effect": "still",
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "light": [
+        [
+          0,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ],
+        [
+          1,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ]
+      ],
+      "safeFrame": true
+    },
+    "stolko-lyubvi-09": {
+      "image": "stolko-lyubvi-09.webp",
+      "mask": "utrom-mascara.webp",
+      "effect": "still",
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "light": [
+        [
+          0,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ],
+        [
+          1,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ]
+      ],
+      "safeFrame": true
+    },
+    "stolko-lyubvi-10": {
+      "image": "stolko-lyubvi-10.webp",
+      "mask": "utrom-mascara.webp",
+      "effect": "still",
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "light": [
+        [
+          0,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ],
+        [
+          1,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ]
+      ],
+      "safeFrame": true
+    },
+    "stolko-lyubvi-11": {
+      "image": "stolko-lyubvi-11.webp",
+      "mask": "utrom-mascara.webp",
+      "effect": "still",
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "light": [
+        [
+          0,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ],
+        [
+          1,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ]
+      ],
+      "safeFrame": true
+    },
+    "stolko-lyubvi-12": {
+      "image": "stolko-lyubvi-12.webp",
+      "mask": "utrom-mascara.webp",
+      "effect": "still",
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "light": [
+        [
+          0,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ],
+        [
+          1,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ]
+      ],
+      "safeFrame": true
+    },
+    "stolko-lyubvi-13": {
+      "image": "stolko-lyubvi-13.webp",
+      "mask": "utrom-mascara.webp",
+      "effect": "still",
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "light": [
+        [
+          0,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ],
+        [
+          1,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ]
+      ],
+      "safeFrame": true
+    },
+    "stolko-lyubvi-14": {
+      "image": "stolko-lyubvi-14.webp",
+      "mask": "utrom-mascara.webp",
+      "effect": "still",
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "light": [
+        [
+          0,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ],
+        [
+          1,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ]
+      ],
+      "safeFrame": true
+    },
+    "stolko-lyubvi-15": {
+      "image": "stolko-lyubvi-15.webp",
+      "mask": "utrom-mascara.webp",
+      "effect": "still",
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "light": [
+        [
+          0,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ],
+        [
+          1,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ]
+      ],
+      "safeFrame": true
+    },
+    "stolko-lyubvi-16": {
+      "image": "stolko-lyubvi-16.webp",
+      "mask": "utrom-mascara.webp",
+      "effect": "still",
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "light": [
+        [
+          0,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ],
+        [
+          1,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ]
+      ],
+      "safeFrame": true
+    },
+    "stolko-lyubvi-17": {
+      "image": "stolko-lyubvi-17.webp",
+      "mask": "utrom-mascara.webp",
+      "effect": "still",
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "light": [
+        [
+          0,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ],
+        [
+          1,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ]
+      ],
+      "safeFrame": true
+    },
+    "stolko-lyubvi-18": {
+      "image": "stolko-lyubvi-18.webp",
+      "mask": "utrom-mascara.webp",
+      "effect": "still",
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "light": [
+        [
+          0,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ],
+        [
+          1,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ]
+      ],
+      "safeFrame": true
+    },
+    "stolko-lyubvi-19": {
+      "image": "stolko-lyubvi-19.webp",
+      "mask": "utrom-mascara.webp",
+      "effect": "still",
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "light": [
+        [
+          0,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ],
+        [
+          1,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ]
+      ],
+      "safeFrame": true
+    },
+    "stolko-lyubvi-20": {
+      "image": "stolko-lyubvi-20.webp",
+      "mask": "utrom-mascara.webp",
+      "effect": "still",
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "light": [
+        [
+          0,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ],
+        [
+          1,
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ]
+      ],
+      "safeFrame": true
     }
   },
   "songs": [
@@ -5968,10 +6568,97 @@
       "disc": 3,
       "seconds": 238,
       "src": "https://luisfader.github.io/volny/audio/17-stolko-lyubvi.mp3",
-      "scene": "paraguas",
+      "scene": "stolko-lyubvi-01",
       "subs": "volny-17-stolko-lyubvi.json",
       "gain": 1.023,
-      "out": 237.55
+      "out": 237.55,
+      "sceneSequence": [
+        {
+          "at": 0,
+          "scene": "stolko-lyubvi-01"
+        },
+        {
+          "at": 11,
+          "scene": "stolko-lyubvi-02"
+        },
+        {
+          "at": 21.79,
+          "scene": "stolko-lyubvi-03"
+        },
+        {
+          "at": 32.07,
+          "scene": "stolko-lyubvi-04"
+        },
+        {
+          "at": 42,
+          "scene": "stolko-lyubvi-05"
+        },
+        {
+          "at": 51.47,
+          "scene": "stolko-lyubvi-06"
+        },
+        {
+          "at": 62.21,
+          "scene": "stolko-lyubvi-07"
+        },
+        {
+          "at": 72.25,
+          "scene": "stolko-lyubvi-08"
+        },
+        {
+          "at": 81.75,
+          "scene": "stolko-lyubvi-09"
+        },
+        {
+          "at": 91.73,
+          "scene": "stolko-lyubvi-10"
+        },
+        {
+          "at": 102.01,
+          "scene": "stolko-lyubvi-11"
+        },
+        {
+          "at": 111.87,
+          "scene": "stolko-lyubvi-12"
+        },
+        {
+          "at": 119.23,
+          "scene": "stolko-lyubvi-13"
+        },
+        {
+          "at": 131.71,
+          "scene": "stolko-lyubvi-14"
+        },
+        {
+          "at": 142.67,
+          "scene": "stolko-lyubvi-15"
+        },
+        {
+          "at": 153.03,
+          "scene": "stolko-lyubvi-16"
+        },
+        {
+          "at": 163.31,
+          "scene": "stolko-lyubvi-17"
+        },
+        {
+          "at": 177.99,
+          "scene": "stolko-lyubvi-18"
+        },
+        {
+          "at": 189.7,
+          "scene": "stolko-lyubvi-19"
+        },
+        {
+          "at": 215,
+          "scene": "stolko-lyubvi-20"
+        }
+      ],
+      "tones": [
+        "#B78A73",
+        "#EABF9F",
+        "#FFF4E4"
+      ]
     },
     {
       "title": "Немного — это много",
